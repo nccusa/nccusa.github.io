@@ -26,17 +26,30 @@ Deno.serve(async (req) => {
   if (!folder) folder = ROOT;
   if (!/^[\w-]{10,}$/.test(folder)) return json(req, { error: '資料夾 ID 不對' }, 400);
   const get = async (url: string) => { const r = await fetch(url); if (!r.ok) throw new Error(`雲端回應 ${r.status}`); return r.json(); };
-  try {
-    // 往上找，確認這個資料夾在「官網圖庫」底下，順便組出路徑
-    const path: { id: string; name: string }[] = [];
-    let cur = folder;
-    for (let i = 0; i < 6; i++) {
-      const f = await get(`${API}/${cur}?fields=id,name,parents&supportsAllDrives=true&key=${KEY}`);
-      path.unshift({ id: f.id === ROOT ? '' : f.id, name: f.id === ROOT ? '官網圖庫' : f.name });
-      if (f.id === ROOT) break;
-      if (!f.parents?.length || i === 5) return json(req, { error: '只能看「官網圖庫」底下的資料夾' }, 403);
-      cur = f.parents[0];
+  const findPath = async (target: string) => {
+    const top = [{ id: '', name: '官網圖庫' }];
+    if (target === ROOT) return top;
+    const queue = [{ id: ROOT, path: top }];
+    let seen = 0;
+    while (queue.length && seen < 300) {
+      const cur = queue.shift()!;
+      if (cur.path.length > 4) continue;
+      const q = encodeURIComponent(`'${cur.id}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`);
+      const r = await get(`${API}?q=${q}&fields=files(id,name)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${KEY}`);
+      for (const f of r.files ?? []) {
+        seen++;
+        const p = [...cur.path, { id: f.id, name: f.name }];
+        if (f.id === target) return p;
+        queue.push({ id: f.id, path: p });
+      }
     }
+    return null;
+  };
+  try {
+    // 確認這個資料夾在「官網圖庫」底下，順便組出路徑。
+    // 用 API 金鑰讀不到資料夾的上一層（parents），所以從「官網圖庫」往下找（最多 4 層、300 個資料夾）。
+    const path = await findPath(folder);
+    if (!path) return json(req, { error: '只能看「官網圖庫」底下的資料夾' }, 403);
     const items: any[] = [];
     let pageToken = '';
     do {
