@@ -1,0 +1,9 @@
+# 政大學生會 nccusa.tw
+# 搜尋引擎只讀網站最上層這一份，子網站自己的 robots.txt 不會被讀到；子網站有網站地圖就加在下面。
+# 幹部入口和各系統後台用頁面裡的 noindex 擋，不在這裡擋（擋了搜尋引擎反而看不到 noindex）。
+User-agent: *
+Allow: /
+
+Sitemap: https://nccusa.tw/sitemap.xml
+Sitemap: https://nccusa.tw/scarf/sitemap.xml
+Sitemap: https://nccusa.tw/xmas-cinema-2026/sitemap.xml

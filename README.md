@@ -24,6 +24,14 @@
 - Facebook、Threads 的網址還沒確認，所以頁尾和常用連結先只放 IG；確認後加在頁尾和 `links/` 的「social」那一排。
 - 官網目前沒裝 GA。要裝的話先改 `/privacy/` 的說明。
 
+## 搜尋引擎（SEO）
+- 根目錄的 `robots.txt` 和 `sitemap.xml` 是整個 nccusa.tw 的：搜尋引擎只讀最上層這一份。新的子網站有自己的網站地圖，就在 `robots.txt` 加一行 `Sitemap:`；官網新增或刪除頁面就改 `sitemap.xml`。
+- 每頁都有標題、說明、正式網址（canonical）和分享預覽圖（`assets/og.png`，只用標誌和名字，換設計也能沿用）。
+- 首頁有組織資料（JSON-LD，含 `assets/logo-512.png`）；活動頁和首頁會把有日期、有地點的近期活動轉成 Google 的活動資料（`assets/site.js`）。
+- 圖示：`assets/sa-mark.svg`（電腦）、`assets/icon-48.png`（Google 搜尋結果）、`apple-touch-icon.png`（iPhone 加到主畫面）。
+- Search Console 用學生會 Google 帳號管理。改版後記得重新提交 `sitemap.xml`。
+- **大改版時盡量保留現在的網址**（`/about/`、`/events/`、`/links/`、`/privacy/`）。真的要換，就在 `404.html` 的對照表加舊網址轉新網址，搜尋排名和 IG 簡介的連結才不會斷。
+
 ## 規則（給之後改網站的人和 AI）
 - repo 名稱就是網址路徑，已對外使用的 repo 不要改名；要改名就在 `404.html` 的對照表加一行舊路徑 → 新路徑。
 - 官網保留的路徑，其他 repo 不要取這些名字：`about`、`work`、`open`、`events`、`rights`、`partner`、`lookup`、`en`、`admin`、`go`、`links`。

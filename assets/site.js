@@ -223,6 +223,27 @@
 
   $$('[data-events-updated]').forEach(function (el) { if (window.NCCUSA_EVENTS_UPDATED) el.textContent = '資料更新：' + window.NCCUSA_EVENTS_UPDATED.replace(/-/g, '/'); });
 
+  // ---------- 給 Google 的活動資料（有日期、有地點的近期活動才放；Google 可能在搜尋結果顯示活動日期） ----------
+  (function () {
+    var list = upcoming.filter(function (e) { return e.date && e.place && e.place.indexOf('[') < 0; });
+    if (!list.length || !$('[data-events]')) return;
+    var org = { '@type': 'Organization', name: '國立政治大學學生會', url: 'https://nccusa.tw/' };
+    var data = list.map(function (e) {
+      return {
+        '@context': 'https://schema.org', '@type': 'Event', name: e.title,
+        startDate: e.date, endDate: e.end || e.date,
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: { '@type': 'Place', name: e.place + '（國立政治大學）', address: { '@type': 'PostalAddress', streetAddress: '指南路二段64號', addressLocality: '文山區', addressRegion: '臺北市', addressCountry: 'TW' } },
+        organizer: org, url: e.url ? new URL(e.url, location.origin).href : 'https://nccusa.tw/events/'
+      };
+    });
+    var tag = document.createElement('script');
+    tag.type = 'application/ld+json';
+    tag.textContent = JSON.stringify(data);
+    document.head.appendChild(tag);
+  })();
+
   // ---------- 一年怎麼過：標出現在這個月 ----------
   var month = parts(today).m;
   $$('.year li[data-months]').forEach(function (li) {
