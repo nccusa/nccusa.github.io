@@ -407,7 +407,7 @@ export function render(S, LIB, X, opt = {}) {
   <link rel="canonical" href="${esc(S.site.url)}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${esc(S.site.name)}">
-  <meta property="og:description" content="${esc(S.site.description)}">
+  <meta property="og:description" content="${esc(S.site.shareText || '為可能，竭盡所能')}">
   <meta property="og:url" content="${esc(S.site.url)}">
   <meta property="og:image" content="${esc(S.site.url)}assets/og.png">
   <meta property="og:image:width" content="1200">

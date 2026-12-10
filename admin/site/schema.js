@@ -205,6 +205,7 @@ export const SECTIONS = [
       { k: 'enName', t: 'text', label: '英文名稱' },
       { k: 'term', t: 'text', label: '屆別', help: '換屆時改這裡，例如「第 28 屆，116 學年度」。' },
       { k: 'description', t: 'textarea', label: '網站介紹', max: 120, help: 'Google 搜尋結果下面那段灰字，也是 AI 認識學生會的第一句話。' },
+      { k: 'shareText', t: 'text', label: '分享連結的文字', max: 40, optional: true, help: '把網址貼到 LINE、FB、Threads、Discord 時，預覽卡標題下面那行字。可以寫標語；空白就用「為可能，竭盡所能」。Google 搜尋結果仍用上面的網站介紹。' },
       { k: 'email', t: 'email', label: '聯絡信箱' },
       { k: 'address', t: 'text', label: '地址' },
       { k: 'instagram', t: 'url', label: 'Instagram 網址' },
