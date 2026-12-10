@@ -146,3 +146,6 @@ revoke execute on function public.site_can_edit(), public.site_can_publish(), pu
 grant execute on function public.site_me(), public.site_load(), public.site_save(text, jsonb, timestamptz), public.site_publish(text),
   public.site_history(text), public.site_revision(bigint), public.site_published() to authenticated;
 grant execute on function public.site_published() to anon;
+
+-- 權限判斷的小函式只給其他 site_ 函式內部用，不開給登入的人直接呼叫
+revoke execute on function public.site_can_edit(), public.site_can_publish(), public.site_my_name() from authenticated;
