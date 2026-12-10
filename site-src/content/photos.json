@@ -3,62 +3,73 @@
   "cinema": {
    "title": "2026 聖誕露天電影院",
    "date": "2026-12-09",
-   "place": "草坡會場"
+   "place": "草坡會場",
+   "folder": "26_12_09_聖誕露天電影院"
   },
   "xmas25": {
    "title": "2025 聖誕市集",
    "date": "2025-12",
-   "place": "山下校區"
+   "place": "山下校區",
+   "folder": "25_12_聖誕市集"
   },
   "summer26": {
    "title": "2026 夏日祭典",
    "date": "2026-04-28",
-   "place": "四維堂前"
+   "place": "四維堂前",
+   "folder": "26_04_28_夏日祭典"
   },
   "forum25": {
    "title": "114-1 八長座談",
    "date": "2025-12-09",
-   "place": ""
+   "place": "",
+   "folder": "25_12_09_八長座談"
   },
   "light25": {
    "title": "指南路紅綠燈",
    "date": "2025-10-02",
-   "place": "指南路"
+   "place": "指南路",
+   "folder": "25_10_02_指南路紅綠燈"
   },
   "rent26": {
    "title": "北漂租屋記者會",
    "date": "2026-11-18",
-   "place": "立法院"
+   "place": "立法院",
+   "folder": "26_11_18_北漂租屋記者會"
   },
   "vote26": {
    "title": "18 歲公民權記者會",
    "date": "2026-04-07",
-   "place": ""
+   "place": "",
+   "folder": "26_04_07_18歲公民權記者會"
   },
   "rainbow26": {
    "title": "彩虹旗懸掛",
    "date": "2026-10-29",
-   "place": "校園道路"
+   "place": "校園道路",
+   "folder": "26_10_29_彩虹旗懸掛"
   },
   "fresh26": {
    "title": "超政新生定位營",
    "date": "2026-09-03",
-   "place": "體育館"
+   "place": "體育館",
+   "folder": "26_09_03_超政新生定位營"
   },
   "talk26": {
    "title": "政治進入大學",
    "date": "2026-03-26",
-   "place": ""
+   "place": "",
+   "folder": "26_03_26_政治進入大學"
   },
   "campus": {
    "title": "政大空拍",
    "date": "2026-07-12",
-   "place": ""
+   "place": "",
+   "folder": "26_07_12_政大空拍"
   }
  },
  "photos": {
   "cin-lawn": {
-   "drive": "17G6fMMjaDFELILewPQu9W-Qxs6_QgIM5",
+   "drive": "1gnmunUq-nSfuO5DvPw-FqV4IcSqtqAuZ",
    "file": "_MKS0168.jpg",
    "album": "cinema",
    "alt": "傍晚的草坡上坐滿看露天電影的同學，後方建築亮著燈",
@@ -68,7 +79,7 @@
    "status": "ok"
   },
   "cin-lawn2": {
-   "drive": "1oY8mjh_TtV8x758n7-0aWDeqPxTApMy6",
+   "drive": "1LqXNSVFS_GqpMc78jpH4meMvwHdssxG5",
    "file": "_MKS0174.jpg",
    "album": "cinema",
    "alt": "草坡會場，同學坐在野餐墊上等電影開始",
@@ -78,7 +89,7 @@
    "status": "ok"
   },
   "cin-dusk": {
-   "drive": "1j3Wvz4J4ihhSiJjKR7EhZVHtrixhyDcR",
+   "drive": "1UYqSzHPGeGNaq5H4IPvhtDvtofPRoHAg",
    "file": "_MKS0110.jpg",
    "album": "cinema",
    "alt": "天色暗下來的草坡，遠處建築的窗戶透出燈光",
@@ -88,7 +99,7 @@
    "status": "ok"
   },
   "cin-night": {
-   "drive": "1UsAw4sOzNZ6xy4kfHy-_ioqqnWmZWFlD",
+   "drive": "1vfT6P8-GEM_QI-XfefP0XU__xeLfxmWz",
    "file": "_MKS0197.jpg",
    "album": "cinema",
    "alt": "入夜後的草坡會場坐滿觀眾",
@@ -98,7 +109,7 @@
    "status": "ok"
   },
   "cin-line": {
-   "drive": "1Z9lrSF_ww5HYYlbFNSEd3CWkA0uAUWTV",
+   "drive": "1WjvtKVu4sJ_Ci-CddGKErqIwWRlQ7iJq",
    "file": "_MKS0065.jpg",
    "album": "cinema",
    "alt": "會場入口的報到桌前排著隊",
@@ -108,7 +119,7 @@
    "status": "ok"
   },
   "cin-coupon": {
-   "drive": "10fMR6e12r2slZMbbgEVKcuagW6ZnSVVe",
+   "drive": "1BlSqLXWKRp8BW3x9m9uRujtDpXuxXKSU",
    "file": "_MKS0016.jpg",
    "album": "cinema",
    "alt": "桌上擺著活動傳單和優惠券",
@@ -118,7 +129,7 @@
    "status": "ok"
   },
   "cin-hand": {
-   "drive": "1zQAIK-dYg1K0_rCcg72Dz1_rFZf88cod",
+   "drive": "1n9E2lcTo0GY9h_IGEmJhzE74Rv30vt0d",
    "file": "_MKS0013.jpg",
    "album": "cinema",
    "alt": "工作人員在攤位上整理紙箱裡的物資",
@@ -128,7 +139,7 @@
    "status": "ok"
   },
   "cin-phone": {
-   "drive": "1RO9r-VY5uFx2mCgcGCIzvInbtUJBuDVZ",
+   "drive": "1Jx8LSGXobX05VUnlQWSK4yuKX6ACZwJd",
    "file": "_MKS0047.jpg",
    "album": "cinema",
    "alt": "桌上的手機顯示活動報到畫面",
@@ -138,7 +149,7 @@
    "status": "ok"
   },
   "cin-team": {
-   "drive": "1qbBJNgy6AfLL5O9SlJDDolnZ55S2st4L",
+   "drive": "1Fl7LR_tYxZGI85cogO3UnRKbf94YSXOo",
    "file": "_MKS0211.jpg",
    "album": "cinema",
    "alt": "工作人員在會場前合照",
@@ -148,7 +159,7 @@
    "status": "ok"
   },
   "cin-queue": {
-   "drive": "1iQt2nlADCqILzEd43t1-xJbf6H1u7Rm4",
+   "drive": "1OGEgn7_XumI79onbgptL2HLlrCW5-Eeb",
    "file": "_MKS0009.jpg",
    "album": "cinema",
    "alt": "草地旁排隊入場的人潮",
@@ -158,7 +169,7 @@
    "status": "ok"
   },
   "cin-smile": {
-   "drive": "1RgLjq_7YWzG3q3qZzufrqE3mV1kTr1ML",
+   "drive": "1P9DGSMVhK5rSwLF6xzQoYj1UTBcDlcEV",
    "file": "_MKS0087.jpg",
    "album": "cinema",
    "alt": "排隊入場的同學對著鏡頭笑",
@@ -168,7 +179,7 @@
    "status": "ok"
   },
   "mkt-stage": {
-   "drive": "1mZJcoznQ48FxkVddwgOQn_YOOaWxeA8v",
+   "drive": "1cnubekkfNUkFoiEP4YsoC5VqYz3zbzJK",
    "file": "_MKS0287.jpg",
    "album": "xmas25",
    "alt": "夜裡的舞台前站滿觀眾",
@@ -178,7 +189,7 @@
    "status": "ok"
   },
   "mkt-crowd": {
-   "drive": "1_gkFWgNTfzowZBL10IJAflQz7fj8lC8X",
+   "drive": "12t_lojjvr9wzKjKbj93BVcH1eWNL3MkR",
    "file": "_MKS0295.jpg",
    "album": "xmas25",
    "alt": "市集晚場，舞台前擠滿人",
@@ -188,7 +199,7 @@
    "status": "ok"
   },
   "mkt-guitar-back": {
-   "drive": "1xpiYw_wSSpmR8GWVAbh6WXzrASaAU98a",
+   "drive": "143yc5P_Sa_6_xx4ImRaRBshBTvTzKqn8",
    "file": "_MKS0314.jpg",
    "album": "xmas25",
    "alt": "穿紅格子襯衫的吉他手背對鏡頭，面向台下觀眾",
@@ -198,7 +209,7 @@
    "status": "ok"
   },
   "mkt-fans": {
-   "drive": "1GnjslQph6AeKq4xoohVmiN6LJAb3TV0r",
+   "drive": "1qxMUdxo3YIm7EtRziWkr8x3iRjH9hGfN",
    "file": "_MKS0403.jpg",
    "album": "xmas25",
    "alt": "台下觀眾跟著音樂唱",
@@ -208,7 +219,7 @@
    "status": "ok"
   },
   "mkt-alley": {
-   "drive": "1aCKCRC20alj_WQsOlOGYVQpAUrxQA75p",
+   "drive": "1Idt9ZiEttD4fDLsQ9gMQjTqKqJ5eKcO3",
    "file": "_MKS0042.jpg",
    "album": "xmas25",
    "alt": "夜晚市集的帳篷之間擠滿逛攤位的人",
@@ -218,7 +229,7 @@
    "status": "ok"
   },
   "mkt-alley2": {
-   "drive": "1CUOarLJJ0TrL_-pX15cfWs25Fg7G0-6b",
+   "drive": "1e6EIvKCKLlCqa36YoxaBxfT2BInlDZGs",
    "file": "_MKS0056.jpg",
    "album": "xmas25",
    "alt": "攤位走道上的人潮",
@@ -228,7 +239,7 @@
    "status": "ok"
   },
   "mkt-popcorn": {
-   "drive": "1rfx0vGvmIIIzsDNhadfiJF9aIDVTp2o3",
+   "drive": "1QoIKDmGuDqA8fpPI0HGuwLMgFwd0M9mN",
    "file": "_MKS0151.jpg",
    "album": "xmas25",
    "alt": "爆米花機裡剛爆好的爆米花",
@@ -238,7 +249,7 @@
    "status": "ok"
   },
   "mkt-wish": {
-   "drive": "1r5qBn6R1Hyh9q5Q5JGTDhRQS5yiI4XDL",
+   "drive": "1YW7La3Gsb99r3FmL9q2oNesk-1tWgYev",
    "file": "_MKS0154.jpg",
    "album": "xmas25",
    "alt": "有人把許願卡貼到牆上",
@@ -248,7 +259,7 @@
    "status": "ok"
   },
   "mkt-banner": {
-   "drive": "1GXM6zSOHQkz8cPTqFdRNu973TlFyW6eg",
+   "drive": "12XAPep3zJbAGenRJwskxOgr6tZUCd_Oe",
    "file": "_MKS0756-8.jpg",
    "album": "xmas25",
    "alt": "演出結束後，表演者和台下觀眾拉著布條合照",
@@ -258,7 +269,7 @@
    "status": "ok"
   },
   "mkt-beam": {
-   "drive": "1vLRqPcYcP6f8Ulr_AUJX5UORTzuyJ7Nf",
+   "drive": "1tpXe_6f-ThQ8w8sI6FsJSv7IAeqLPRhX",
    "file": "_MKS0543-32.jpg",
    "album": "xmas25",
    "alt": "舞台燈光打在彈吉他的表演者身上",
@@ -268,7 +279,7 @@
    "status": "ok"
   },
   "mkt-beam-v": {
-   "drive": "1u0tKFqhRWS0UYHP-vjkBr1z7QZCpjRY4",
+   "drive": "1q5nbPopG7g9TlFfra-ESms8NPgsevZ_i",
    "file": "_MKS0553-36.jpg",
    "album": "xmas25",
    "alt": "逆光中彈貝斯的表演者",
@@ -278,7 +289,7 @@
    "status": "ok"
   },
   "mkt-cook": {
-   "drive": "1i5uKuhSTpXiaxBoZ8G_ZP3vliX5E7IMl",
+   "drive": "1X6JYn1hFSG7Yb4ak35THYBUJDjtsJQC_",
    "file": "_MKS0329-4.jpg",
    "album": "xmas25",
    "alt": "攤位的人在鐵板上煎食物",
@@ -288,7 +299,7 @@
    "status": "ok"
   },
   "sum-phones": {
-   "drive": "1RahtnycKy6Qmi5wtdOdYNXcRluuFi0Kt",
+   "drive": "1cwCQI5S767XyFEZ82kpvb_1UBKYpPR0T",
    "file": "_MKS0132.jpg",
    "album": "summer26",
    "alt": "台下觀眾舉起手機拍舞台",
@@ -298,7 +309,7 @@
    "status": "ok"
   },
   "sum-crew": {
-   "drive": "1dvE41Rp6Nj7Ow0Z-SYYsuTEPnxKH8W-6",
+   "drive": "1ZpbM6aq_nkzsFpU_Jevlwp0POBAoM3WG",
    "file": "_MKS0234.jpg",
    "album": "summer26",
    "alt": "演出結束後，表演者和觀眾在舞台前合照",
@@ -308,7 +319,7 @@
    "status": "ok"
   },
   "sum-rain": {
-   "drive": "1ozebk4SpyVVM-ytdRjiX7dfnEuD7iLAq",
+   "drive": "1PBcQsXw7dg3YO5R7WP8usNUM_iGZAXXA",
    "file": "_MKS0418.jpg",
    "album": "summer26",
    "alt": "穿著黃色雨衣的觀眾在舞台前",
@@ -318,7 +329,7 @@
    "status": "ok"
   },
   "sum-stage": {
-   "drive": "1br77jhL-Uj9cjlwqV7oQK13OMoSwTtBM",
+   "drive": "1b-yUmSJgyJzjU2Nun3BuYdL1RvXDrH7S",
    "file": "_MKS0120.jpg",
    "album": "summer26",
    "alt": "歌手在藍色燈光下邊彈吉他邊唱",
@@ -328,7 +339,7 @@
    "status": "ok"
   },
   "sum-guitar": {
-   "drive": "1QPW1vu3uwwARuLG6ldRls7zOG7w9tGPA",
+   "drive": "101BPMfCPM7nUx7nFdUtOxy7gqKXlGjCv",
    "file": "_MKS0262.jpg",
    "album": "summer26",
    "alt": "坐在舞台中央彈吉他的表演者，後方坐滿觀眾",
@@ -338,7 +349,7 @@
    "status": "ok"
   },
   "sum-d3": {
-   "drive": "1fLgJcanqjZemSemaPmVZL6IChOqiZrDy",
+   "drive": "1eaHO5D7CNHMDWiE2rTROyThsa-xPACni",
    "file": "_MKS0446.jpg",
    "album": "summer26",
    "alt": "最後一晚的舞台前坐滿觀眾",
@@ -348,7 +359,7 @@
    "status": "ok"
   },
   "eight-1": {
-   "drive": "1WoF1qq7lTCHkvx6Z7xbNVNAyvk8sbOp-",
+   "drive": "16Gtg3NraFC99GN7rVG7anOL2wkQIhFOg",
    "file": "_MKS0046.jpg",
    "album": "forum25",
    "alt": "八長座談上，同學和學校主管同桌討論",
@@ -358,7 +369,7 @@
    "status": "ok"
   },
   "eight-2": {
-   "drive": "1CEt-3cAXzT4OMzG0Guzw7OA6Ugv0xUxn",
+   "drive": "1UaWhLp2CtGeyQDzC2r6t6To5phfjMkRn",
    "file": "_MKS0056.jpg",
    "album": "forum25",
    "alt": "同學在八長座談上向主管提問",
@@ -368,7 +379,7 @@
    "status": "ok"
   },
   "eight-3": {
-   "drive": "1GBjWEEV-oLz24nI8U_IWhUsNIxSKoCPB",
+   "drive": "1JTlQ-cgQ55pRHtEYV-sjXNCEDb7QSjp7",
    "file": "_MKS0012.jpg",
    "album": "forum25",
    "alt": "主管在座談桌邊回答問題",
@@ -378,7 +389,7 @@
    "status": "ok"
   },
   "eight-4": {
-   "drive": "1CwtQqtNUXz9pcybQeMkNJ1vm0CiB-4nA",
+   "drive": "1pNTD3X4qqH8E7nPERgJ-WLv_eQx65IC-",
    "file": "_MKS0028.jpg",
    "album": "forum25",
    "alt": "主管們坐在桌邊聽同學發言",
@@ -388,7 +399,7 @@
    "status": "ok"
   },
   "eight-5": {
-   "drive": "1M8_yDy34b98jqg-xe17yiQtzQemn_Kvm",
+   "drive": "1QPeM-mXVw2dY0XdiAU-xBh4GGRhbw4LG",
    "file": "_MKS0064.jpg",
    "album": "forum25",
    "alt": "主管在座談上說明",
@@ -398,7 +409,7 @@
    "status": "ok"
   },
   "light-spark": {
-   "drive": "1N4kmNswmC2rS4KkOqD8yLov14SyGFZbG",
+   "drive": "1CcD5s0lpRpX5ICm_GoQ7aoEO62P7axMX",
    "file": "_MKS0063.jpg",
    "album": "light25",
    "alt": "工人切割鐵管，火花四濺",
@@ -408,7 +419,7 @@
    "status": "ok"
   },
   "light-crane": {
-   "drive": "1zhKfOWXk5fyCoweoFhleMB-cUQKxqJX0",
+   "drive": "1OHV9yyKuB1QbVvxxCD7XZKCMNapSUR2V",
    "file": "_MKS0124.jpg",
    "album": "light25",
    "alt": "夜裡吊車把紅綠燈立桿吊起來",
@@ -418,7 +429,7 @@
    "status": "ok"
   },
   "light-spark-v": {
-   "drive": "10tTpWMFP5q91KFH8SIfRqSjdbb3yr2f7",
+   "drive": "1QguPMBlrPhcXDZyGbOFhDc5YheCdWS4_",
    "file": "_MKS0056.jpg",
    "album": "light25",
    "alt": "施工時切割鐵件的火花",
@@ -428,7 +439,7 @@
    "status": "ok"
   },
   "light-5": {
-   "drive": "1IaVTMW-FEIoDz56DOcr8QPzyv0HWiuol",
+   "drive": "1zeDSEcS3f607Frmu0l2n0YzBj9yYtGp1",
    "file": "_MKS0028.jpg",
    "album": "light25",
    "alt": "戴安全帽的工人在路邊施工",
@@ -438,7 +449,7 @@
    "status": "ok"
   },
   "light-6": {
-   "drive": "1oH8tFeFnP5OElm_XuO3QDsBK8zlfTsoC",
+   "drive": "1mvyL66PsfrRJJLbqnJaz5wCs9lhlTlau",
    "file": "_MKS0074.jpg",
    "album": "light25",
    "alt": "工人在夜裡安裝號誌燈具",
@@ -448,7 +459,7 @@
    "status": "ok"
   },
   "light-signal": {
-   "drive": "1YDTZ0sNDjrjJcsDJ2e796ukkZ4PIuwHg",
+   "drive": "17Hl7WSC6lF7Mu9TZIXRAnDi6UoL9b1f8",
    "file": "_MKS0058.jpg",
    "album": "light25",
    "alt": "新裝好的行人號誌亮著紅燈",
@@ -458,7 +469,7 @@
    "status": "ok"
   },
   "light-7": {
-   "drive": "11m57MGCGhBoWB3Ig_W01A5dmCNIdvrhU",
+   "drive": "1ANNkFqGpcMzEYyQGvTHWDjewNPEj_LFx",
    "file": "_MKS0054.jpg",
    "album": "light25",
    "alt": "指南路上的號誌和車流",
@@ -468,7 +479,7 @@
    "status": "ok"
   },
   "rent-1": {
-   "drive": "1MLamfrfmX4XLe0iGm5dLSJwwtoVbRNmI",
+   "drive": "1UmeW1dfrmDEHIOFJZTguAtvqyngdfFdu",
    "file": "_MKS0026.jpg",
    "album": "rent26",
    "alt": "學生會和他校學生代表在記者會上舉著標語",
@@ -478,7 +489,7 @@
    "status": "ok"
   },
   "rent-2": {
-   "drive": "10XU-NY1HnOor_WoQtPxH_w5xZO1bUNYu",
+   "drive": "1h5ap7_QgBs3fw6prh9MmOanJD369hEv6",
    "file": "_MKS0107.jpg",
    "album": "rent26",
    "alt": "學生會幹部在記者會後接受媒體訪問",
@@ -488,7 +499,7 @@
    "status": "ok"
   },
   "rent-3": {
-   "drive": "1MczOB3fseJNRlfZ5VxlHQW9UHJ71Biov",
+   "drive": "1zDsMkvmrG_WeZkXuY6WIoTXCOWOafKAz",
    "file": "_MKS0029.jpg",
    "album": "rent26",
    "alt": "發言人拿著麥克風說明調查結果",
@@ -498,7 +509,7 @@
    "status": "ok"
   },
   "rent-4": {
-   "drive": "1fNYVhtYFJdAYavIj4o-B6zKFJFGGmcKT",
+   "drive": "18h65ZMXenVqsC8-b2IL-8wQf9GO4Qy2H",
    "file": "_MKS0071.jpg",
    "album": "rent26",
    "alt": "學生拿著標語在記者會上發言",
@@ -508,7 +519,7 @@
    "status": "ok"
   },
   "vote18": {
-   "drive": "1AcsKai4ZythCJbzxp9AthS6s_LJEMtTG",
+   "drive": "1VQz54HkV9ffpiyFC7GnfnU6vBOFrvliw",
    "file": "_MKS0112.jpg",
    "album": "vote26",
    "alt": "記者會上學生們舉著 18 歲公民權的標語",
@@ -518,7 +529,7 @@
    "status": "ok"
   },
   "vote18-2": {
-   "drive": "1iLlpREcsj_xuRBNZNi3sb1oyWeX5Azj6",
+   "drive": "1aAOzM3WtkWSAHLTVzuM46IpBVcnt3Kju",
    "file": "_MKS0027.jpg",
    "album": "vote26",
    "alt": "舉著標語的學生",
@@ -528,7 +539,7 @@
    "status": "ok"
   },
   "vote18-3": {
-   "drive": "1kvFwLVgGtG9aMJPaKMAMV1JT9qjwX8Ju",
+   "drive": "1xWfZsKUp2QXu8plCM8sD3hfalkcalOAM",
    "file": "_MKS0064.jpg",
    "album": "vote26",
    "alt": "學生在記者會上發言",
@@ -538,7 +549,7 @@
    "status": "ok"
   },
   "rainbow": {
-   "drive": "1mqhERA0miOdTYYAwfrpny9JwGflgFcR4",
+   "drive": "17fWheEJs4aSNyeiSpiMpThSsZhPZ8paY",
    "file": "_MKS0110-5.jpg",
    "album": "rainbow26",
    "alt": "校園路旁掛起彩虹旗",
@@ -548,7 +559,7 @@
    "status": "ok"
   },
   "rainbow-v": {
-   "drive": "1a401SszeMSaAHLBW10to0mBkxn2VmMLa",
+   "drive": "1bdMFMxAv-aqJxw4aeLCe_xrwkg7WPUM_",
    "file": "_MKS0119-8.jpg",
    "album": "rainbow26",
    "alt": "校園道路兩旁的彩虹旗",
@@ -558,7 +569,7 @@
    "status": "ok"
   },
   "rainbow-3": {
-   "drive": "1lSMT8EWOAcPfYopoig7TlgRx5xUCbXmE",
+   "drive": "1nYGJ6Q9yNEtJxCMN1eS3wSVs_Vtt4iOU",
    "file": "_MKS0010-1.jpg",
    "album": "rainbow26",
    "alt": "天空下飄揚的彩虹旗",
@@ -568,7 +579,7 @@
    "status": "ok"
   },
   "rainbow-4": {
-   "drive": "1WjpP4pHBCl9phcJYO-0stDzEF8DoorTm",
+   "drive": "1E_RQ6xjtD7NIYjlUMYznYsriM3Y8o7_x",
    "file": "_MKS0121-9.jpg",
    "album": "rainbow26",
    "alt": "走在彩虹旗下的行人",
@@ -578,7 +589,7 @@
    "status": "ok"
   },
   "fresh": {
-   "drive": "1G8vk2968zy6ME2cmfQflyx_krXBpzX75",
+   "drive": "1H4qeRF6rN6v1O-dwdiY4l4f7DhDxrNJO",
    "file": "_MKS0203-編輯.jpg",
    "album": "fresh26",
    "alt": "新生定位營上，學生會幹部拿著麥克風對坐滿體育館的新生說話",
@@ -588,7 +599,7 @@
    "status": "ok"
   },
   "fresh-2": {
-   "drive": "1nBL9y2TRN3FWkkvPMQH3tEsQC1YWFeCv",
+   "drive": "1rGxYrwu6zZzEoxG3ODcG6_-cGmV0-K-U",
    "file": "_MKS0008-編輯-1.jpg",
    "album": "fresh26",
    "alt": "幹部在台上對新生講話",
@@ -598,7 +609,7 @@
    "status": "ok"
   },
   "fresh-3": {
-   "drive": "1EJCgjmsCDTr1REFvlNpWoVQbY52_B0v9",
+   "drive": "1SvHfJXTEOscZCzXUEGxTzkTjbbfW-Ygk",
    "file": "_MKS0029.jpg",
    "album": "fresh26",
    "alt": "新生定位營台下的師長",
@@ -608,7 +619,7 @@
    "status": "ok"
   },
   "fresh-4": {
-   "drive": "1S9guLkc7-ecIYGuYBir3IsDMJz21g0mi",
+   "drive": "1L0OBkuj1ynZEvk84_sI73XaWWiVH_3aZ",
    "file": "_MKS0126-編輯.jpg",
    "album": "fresh26",
    "alt": "幹部拿著麥克風和講稿說話",
@@ -618,7 +629,7 @@
    "status": "ok"
   },
   "talk-hall": {
-   "drive": "1q-jRVHPU-W3adMDI3rtXJpErFiedKjHJ",
+   "drive": "19HfR4Fp740xT3aYQCDMSfAyE-6pvObEv",
    "file": "_MKS0193.jpg",
    "album": "talk26",
    "alt": "坐滿人的演講廳",
@@ -628,7 +639,7 @@
    "status": "ok"
   },
   "talk-qa": {
-   "drive": "1iLKQFoLsveIC7Nff86FL4AupadXCBhci",
+   "drive": "1rYtfq4s8JdVbTf8QkKi6PlHsb67LJolf",
    "file": "_MKS0420.jpg",
    "album": "talk26",
    "alt": "戴紅帽的同學拿麥克風提問",
@@ -638,7 +649,7 @@
    "status": "ok"
   },
   "team-2": {
-   "drive": "1qI0sHmQCOY_P9XqO3RligLlQZ8VG4zHo",
+   "drive": "1b7OyliOSDZ8g4M0-t4xQvmDkwMCOrA40",
    "file": "_MKS0105.jpg",
    "album": "talk26",
    "alt": "兩位學生會幹部在會場合照",
@@ -648,7 +659,7 @@
    "status": "ok"
   },
   "air-plaza": {
-   "drive": "1HBUoDsfRFFC_mdRfKyB8WDydmUkj43pA",
+   "drive": "1Y6_7z1saodnEJRy--petfN6fsGp4JHc6",
    "file": "DJI_20260712111151_0018_D.DNG",
    "album": "campus",
    "alt": "從正上方拍的校園廣場和樹",
@@ -658,7 +669,7 @@
    "status": "ok"
   },
   "air-court": {
-   "drive": "1g2JcZvA4Yz3TKOdjEdTTU25uMpkK3VaS",
+   "drive": "10ViluhmQUDX0TsakzPTEiSRzBONC5aLt",
    "file": "DJI_20260712111730_0041_D.DNG",
    "album": "campus",
    "alt": "從正上方拍的中庭綠地",
@@ -668,7 +679,7 @@
    "status": "ok"
   },
   "air-fountain": {
-   "drive": "1l_ZLalRiCd200v8gftwZEEmtpYzGK1kp",
+   "drive": "1AVa0Mf0k7FkzkC5qRvB3fkB5NFjIx5dY",
    "file": "DJI_20260725101311_0001_D.DNG",
    "album": "campus",
    "alt": "從空中拍的校園步道和綠地",
@@ -678,7 +689,7 @@
    "status": "ok"
   },
   "air-road": {
-   "drive": "1qFf9uXq2zaykwHQVfa8e4E5_vRooD6E8",
+   "drive": "1-GyHG8aV0Gohr-yaufNt9Yu1uBniL-KP",
    "file": "DJI_20260712105735_0004_D.DNG",
    "album": "campus",
    "alt": "從空中拍的山上宿舍區，彎曲的道路穿過樹林",
@@ -688,7 +699,7 @@
    "status": "ok"
   },
   "air-dorm": {
-   "drive": "1Y1KNSxpkyOzYuASJxQPIi2A7LOCYLWs9",
+   "drive": "1OiELjXrrQ8Tf0rI-jMGNb88rpwjhGWpJ",
    "file": "DJI_20260712105813_0007_D.DNG",
    "album": "campus",
    "alt": "從空中拍的山上宿舍和樹林",
