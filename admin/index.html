@@ -30,6 +30,8 @@ body{
 }
 a{color:inherit}
 [hidden]{display:none!important}
+/* Google 按鈕是 Google 的內嵌框，深色模式下要指定淺色，否則外面會多一塊白底 */
+.g-login{color-scheme:light; margin-bottom:4px}
 .top{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px clamp(16px,4vw,32px); max-width:960px; width:100%; margin:0 auto}
 .brand{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:600; letter-spacing:.02em}
 .mark{width:30px; height:30px; background:var(--brand); -webkit-mask:url(/assets/sa-mark.svg) center/contain no-repeat; mask:url(/assets/sa-mark.svg) center/contain no-repeat; flex:none}
@@ -108,7 +110,7 @@ footer a{text-underline-offset:3px}
   <section id="view-login" hidden>
     <div class="card login">
       <h1>幹部登入</h1>
-      <p class="lead">用報帳系統的帳號登入，登入一次就能進各系統的後台。</p>
+      <p class="lead">用報帳系統的帳號登入一次，就能進各系統的後台。</p>
       <!-- 「用 Google 登入」（試用中，開關在 admin.js 的 GOOGLE_CLIENT_ID／GOOGLE_PILOT；沒開就完全不出現） -->
       <div id="login-google" class="g-login" hidden></div>
       <p id="login-google-note" class="g-note" hidden></p>
