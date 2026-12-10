@@ -64,6 +64,12 @@ a:hover { color: var(--moss); }
 .hero-home .hero-body { flex: 1; padding-top: clamp(32px, 7vh, 96px); padding-bottom: clamp(250px, 30vw, 380px); }
 .hero h1 { font-family: var(--serif); font-weight: 900; letter-spacing: .02em; line-height: 1.22; }
 .hero-home h1 { font-size: clamp(44px, 1.6rem + 4.8vw, 92px); }
+.hero-home h1.name { font-size: clamp(60px, 2rem + 7.4vw, 136px); line-height: 1.15; letter-spacing: .04em; }
+.next { margin-top: 28px; font-size: clamp(19px, 1rem + .5vw, 23px); font-weight: 700; line-height: 1.6; }
+.next span { display: block; font-size: 15px; font-weight: 700; color: var(--moss); }
+.next a { text-decoration: none; background: linear-gradient(var(--moss), var(--moss)) 0 100% / 0 2px no-repeat; transition: background-size .5s var(--ease-in); }
+.next a:hover { background-size: 100% 2px; color: var(--navy); }
+.hero-home .lead { margin-top: 16px; }
 .hero h1 .ln { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
 .hero h1 .ln > span { display: block; }
 .lead { margin-top: 28px; max-width: 30em; font-size: clamp(17px, 1rem + .25vw, 19px); line-height: 1.85; color: var(--ink-2); }

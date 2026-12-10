@@ -193,6 +193,16 @@
       (e.note ? '<p>' + esc(e.note) + '</p>' : '') +
       (e.date ? '<span class="tag">' + esc(soon(e)) + '</span>' : '') + '</li>';
   }
+  // 首屏的「接下來」：下一個活動，一句話
+  $$('[data-next]').forEach(function (el) {
+    var e = upcoming[0];
+    if (!e) return;
+    var when = '';
+    if (e.date) { var p = parts(e.date); when = p.m + '/' + p.d + '（' + wd(e.date) + '）'; }
+    var line = when + e.title + (e.place && e.date ? '，在' + e.place : '') + (e.note && !e.date ? '，' + e.note : '');
+    el.innerHTML = '<span>接下來</span><a href="' + esc(e.url || el.getAttribute('data-href') || 'events/') + '">' + esc(line) + '</a>';
+    el.hidden = false;
+  });
   $$('[data-events="upcoming"]').forEach(function (el) {
     var n = +el.getAttribute('data-limit') || 99, list = upcoming.slice(0, n);
     if (!list.length) {
