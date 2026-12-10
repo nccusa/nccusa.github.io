@@ -10,8 +10,8 @@ window.NCCUSA_EVENTS_UPDATED = '2026-12-10';
 
 window.NCCUSA_EVENTS = [
   { date: '2026-12-11', title: '公民講堂', place: '四維堂前', org: '學術部' },
-  { date: '2026-12-14', title: '馬殺雞：期末肩頸按摩', place: '[地點]', org: '活動部' },
-  { date: null, label: '預購', title: '美式畢業領巾', place: '線上預購', org: '學生會', url: '/scarf/', note: '[開放和截止時間]' },
+  { date: '2026-12-14', title: '馬殺雞：期末肩頸按摩', org: '活動部' },
+  { date: null, label: '預購', title: '美式畢業領巾', place: '線上預購', org: '學生會', url: '/scarf/' },
   { date: '2026-12-09', title: '聖誕露天電影院', place: '草坡和二樓平台兩個會場', org: '活動部、公關部', url: '/xmas-cinema-2026/', recap: '11/27 晚上開放報名，隔天就因為人數太多提前截止，有效報名 1,247 人。' },
   { date: '2026-11-27', title: '八長座談', org: '權益部、國際事務部', recap: '和學校各處室主管面對面，每學期一次。' },
   { date: '2026-11-10', end: '2026-11-12', title: '政大餐車日', place: '玫苑和薪傳九五前空地', org: '活動部' },
