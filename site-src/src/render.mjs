@@ -409,7 +409,10 @@ export function render(S, LIB, X, opt = {}) {
   <meta property="og:title" content="${esc(S.site.name)}">
   <meta property="og:description" content="${esc(S.site.description)}">
   <meta property="og:url" content="${esc(S.site.url)}">
-  <meta property="og:image" content="${esc(S.site.url)}img/${H.slides[0] ? H.slides[0].photo : ''}-1280.webp">
+  <meta property="og:image" content="${esc(S.site.url)}assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="政大學生會的標誌">
   <meta property="og:locale" content="zh_TW">
   <meta name="theme-color" content="#EEF0F2">
   ${PREVIEW ? '<meta name="robots" content="noindex">' : ''}
