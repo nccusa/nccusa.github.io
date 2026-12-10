@@ -405,6 +405,9 @@ export function render(S, LIB, X, opt = {}) {
   <title>${esc(S.site.name)}｜${esc(S.site.shortName)}官方網站</title>
   <meta name="description" content="${esc(S.site.description)}">
   <link rel="canonical" href="${esc(S.site.url)}">
+  <link rel="icon" href="/assets/sa-mark.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${esc(S.site.name)}">
   <meta property="og:description" content="${esc(S.site.shareText || '為可能，竭盡所能')}">

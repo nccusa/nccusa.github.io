@@ -28,7 +28,7 @@
 - 根目錄的 `robots.txt` 和 `sitemap.xml` 是整個 nccusa.tw 的：搜尋引擎只讀最上層這一份。新的子網站有自己的網站地圖，就在 `robots.txt` 加一行 `Sitemap:`；官網新增或刪除頁面就改 `sitemap.xml`。
 - 每頁都有標題、說明、正式網址（canonical）和分享預覽圖（`assets/og.png`，白底只放學生會標誌，首頁也用這張，換設計也能沿用；2026-12-11 會長要求）。分享時標題下面那行字（og:description）每頁都是「為可能，竭盡所能」，首頁的可以在後台「網站基本資料 → 分享連結的文字」改；Google 搜尋結果的說明（meta description）照舊寫事實。
 - 首頁有組織資料（JSON-LD，含 `assets/logo-512.png`）；活動頁和首頁會把有日期、有地點的近期活動轉成 Google 的活動資料（`assets/site.js`）。
-- 圖示：`assets/sa-mark.svg`（電腦）、`assets/icon-48.png`（Google 搜尋結果）、`apple-touch-icon.png`（iPhone 加到主畫面）。
+- 圖示：`assets/sa-mark.svg`（電腦）、`assets/icon-48.png`（Google 搜尋結果）、`apple-touch-icon.png`（iPhone 加到主畫面），根目錄另有 `favicon.ico` 給沒寫圖示的頁面用。首頁是 `site-src/src/render.mjs` 產生的，圖示要寫在它的 `<head>` 裡（2026-12-11 補上，之前分頁沒有小 logo）。
 - Search Console 用學生會 Google 帳號管理。改版後記得重新提交 `sitemap.xml`。
 - **大改版時盡量保留現在的網址**（`/about/`、`/events/`、`/links/`、`/privacy/`）。真的要換，就在 `404.html` 的對照表加舊網址轉新網址，搜尋排名和 IG 簡介的連結才不會斷。
 
