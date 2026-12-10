@@ -47,13 +47,28 @@ a:hover { color: var(--moss); }
 .menu a:hover::after, .menu a[aria-current="page"]::after { transform: scaleX(1); }
 .menu a[aria-current="page"] { font-weight: 700; }
 .menu-btn { display: none; }
+.nav-right { display: flex; align-items: center; gap: 32px; }
+.login { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px 0 16px; border-radius: 9999px; background: var(--navy); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap; transition: background-color .2s var(--ease); }
+.login svg { width: 18px; height: 18px; flex: none; }
+.login:hover { background: var(--moss); color: #fff; }
 @media (max-width: 760px) {
+  .nav { gap: 12px; }
+  .brand { gap: 10px; font-size: 17px; }
+  .brand span, .menu-btn, .login { white-space: nowrap; }
+  .nav-right { gap: 8px; }
+  .login { padding: 0 14px 0 12px; font-size: 14px; }
   .menu-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--navy); border-radius: 9999px; background: #fff; color: var(--navy); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
   .menu { position: absolute; top: calc(100% - 8px); left: var(--pad); right: var(--pad); display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 6px 20px; background: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(27, 40, 64, .18); }
   .menu.open { display: flex; }
   .menu a { padding: 14px 0; border-bottom: 1px solid var(--mist); }
   .menu a:last-child { border-bottom: 0; }
   .menu a::after { display: none; }
+}
+@media (max-width: 380px) {
+  .login svg { display: none; }
+  .login { padding: 0 12px; }
+  .menu-btn { padding: 0 14px; }
+  .brand svg { width: 30px; height: 30px; }
 }
 
 /* ---------- 首屏：霧藍底＋指南山稜線＋雨 ---------- */
