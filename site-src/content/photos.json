@@ -1,0 +1,701 @@
+{
+ "albums": {
+  "cinema": {
+   "title": "2026 聖誕露天電影院",
+   "date": "2026-12-09",
+   "place": "草坡會場"
+  },
+  "xmas25": {
+   "title": "2025 聖誕市集",
+   "date": "2025-12",
+   "place": "山下校區"
+  },
+  "summer26": {
+   "title": "2026 夏日祭典",
+   "date": "2026-04-28",
+   "place": "四維堂前"
+  },
+  "forum25": {
+   "title": "114-1 八長座談",
+   "date": "2025-12-09",
+   "place": ""
+  },
+  "light25": {
+   "title": "指南路紅綠燈",
+   "date": "2025-10-02",
+   "place": "指南路"
+  },
+  "rent26": {
+   "title": "北漂租屋記者會",
+   "date": "2026-11-18",
+   "place": "立法院"
+  },
+  "vote26": {
+   "title": "18 歲公民權記者會",
+   "date": "2026-04-07",
+   "place": ""
+  },
+  "rainbow26": {
+   "title": "彩虹旗懸掛",
+   "date": "2026-10-29",
+   "place": "校園道路"
+  },
+  "fresh26": {
+   "title": "超政新生定位營",
+   "date": "2026-09-03",
+   "place": "體育館"
+  },
+  "talk26": {
+   "title": "政治進入大學",
+   "date": "2026-03-26",
+   "place": ""
+  },
+  "campus": {
+   "title": "政大空拍",
+   "date": "2026-07-12",
+   "place": ""
+  }
+ },
+ "photos": {
+  "cin-lawn": {
+   "drive": "17G6fMMjaDFELILewPQu9W-Qxs6_QgIM5",
+   "file": "_MKS0168.jpg",
+   "album": "cinema",
+   "alt": "傍晚的草坡上坐滿看露天電影的同學，後方建築亮著燈",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-lawn2": {
+   "drive": "1oY8mjh_TtV8x758n7-0aWDeqPxTApMy6",
+   "file": "_MKS0174.jpg",
+   "album": "cinema",
+   "alt": "草坡會場，同學坐在野餐墊上等電影開始",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-dusk": {
+   "drive": "1j3Wvz4J4ihhSiJjKR7EhZVHtrixhyDcR",
+   "file": "_MKS0110.jpg",
+   "album": "cinema",
+   "alt": "天色暗下來的草坡，遠處建築的窗戶透出燈光",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-night": {
+   "drive": "1UsAw4sOzNZ6xy4kfHy-_ioqqnWmZWFlD",
+   "file": "_MKS0197.jpg",
+   "album": "cinema",
+   "alt": "入夜後的草坡會場坐滿觀眾",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-line": {
+   "drive": "1Z9lrSF_ww5HYYlbFNSEd3CWkA0uAUWTV",
+   "file": "_MKS0065.jpg",
+   "album": "cinema",
+   "alt": "會場入口的報到桌前排著隊",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-coupon": {
+   "drive": "10fMR6e12r2slZMbbgEVKcuagW6ZnSVVe",
+   "file": "_MKS0016.jpg",
+   "album": "cinema",
+   "alt": "桌上擺著活動傳單和優惠券",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-hand": {
+   "drive": "1zQAIK-dYg1K0_rCcg72Dz1_rFZf88cod",
+   "file": "_MKS0013.jpg",
+   "album": "cinema",
+   "alt": "工作人員在攤位上整理紙箱裡的物資",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-phone": {
+   "drive": "1RO9r-VY5uFx2mCgcGCIzvInbtUJBuDVZ",
+   "file": "_MKS0047.jpg",
+   "album": "cinema",
+   "alt": "桌上的手機顯示活動報到畫面",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-team": {
+   "drive": "1qbBJNgy6AfLL5O9SlJDDolnZ55S2st4L",
+   "file": "_MKS0211.jpg",
+   "album": "cinema",
+   "alt": "工作人員在會場前合照",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-queue": {
+   "drive": "1iQt2nlADCqILzEd43t1-xJbf6H1u7Rm4",
+   "file": "_MKS0009.jpg",
+   "album": "cinema",
+   "alt": "草地旁排隊入場的人潮",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "cin-smile": {
+   "drive": "1RgLjq_7YWzG3q3qZzufrqE3mV1kTr1ML",
+   "file": "_MKS0087.jpg",
+   "album": "cinema",
+   "alt": "排隊入場的同學對著鏡頭笑",
+   "date": "2026-12-09",
+   "place": "草坡會場",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-stage": {
+   "drive": "1mZJcoznQ48FxkVddwgOQn_YOOaWxeA8v",
+   "file": "_MKS0287.jpg",
+   "album": "xmas25",
+   "alt": "夜裡的舞台前站滿觀眾",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-crowd": {
+   "drive": "1_gkFWgNTfzowZBL10IJAflQz7fj8lC8X",
+   "file": "_MKS0295.jpg",
+   "album": "xmas25",
+   "alt": "市集晚場，舞台前擠滿人",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-guitar-back": {
+   "drive": "1xpiYw_wSSpmR8GWVAbh6WXzrASaAU98a",
+   "file": "_MKS0314.jpg",
+   "album": "xmas25",
+   "alt": "穿紅格子襯衫的吉他手背對鏡頭，面向台下觀眾",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-fans": {
+   "drive": "1GnjslQph6AeKq4xoohVmiN6LJAb3TV0r",
+   "file": "_MKS0403.jpg",
+   "album": "xmas25",
+   "alt": "台下觀眾跟著音樂唱",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-alley": {
+   "drive": "1aCKCRC20alj_WQsOlOGYVQpAUrxQA75p",
+   "file": "_MKS0042.jpg",
+   "album": "xmas25",
+   "alt": "夜晚市集的帳篷之間擠滿逛攤位的人",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-alley2": {
+   "drive": "1CUOarLJJ0TrL_-pX15cfWs25Fg7G0-6b",
+   "file": "_MKS0056.jpg",
+   "album": "xmas25",
+   "alt": "攤位走道上的人潮",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-popcorn": {
+   "drive": "1rfx0vGvmIIIzsDNhadfiJF9aIDVTp2o3",
+   "file": "_MKS0151.jpg",
+   "album": "xmas25",
+   "alt": "爆米花機裡剛爆好的爆米花",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-wish": {
+   "drive": "1r5qBn6R1Hyh9q5Q5JGTDhRQS5yiI4XDL",
+   "file": "_MKS0154.jpg",
+   "album": "xmas25",
+   "alt": "有人把許願卡貼到牆上",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-banner": {
+   "drive": "1GXM6zSOHQkz8cPTqFdRNu973TlFyW6eg",
+   "file": "_MKS0756-8.jpg",
+   "album": "xmas25",
+   "alt": "演出結束後，表演者和台下觀眾拉著布條合照",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-beam": {
+   "drive": "1vLRqPcYcP6f8Ulr_AUJX5UORTzuyJ7Nf",
+   "file": "_MKS0543-32.jpg",
+   "album": "xmas25",
+   "alt": "舞台燈光打在彈吉他的表演者身上",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-beam-v": {
+   "drive": "1u0tKFqhRWS0UYHP-vjkBr1z7QZCpjRY4",
+   "file": "_MKS0553-36.jpg",
+   "album": "xmas25",
+   "alt": "逆光中彈貝斯的表演者",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "mkt-cook": {
+   "drive": "1i5uKuhSTpXiaxBoZ8G_ZP3vliX5E7IMl",
+   "file": "_MKS0329-4.jpg",
+   "album": "xmas25",
+   "alt": "攤位的人在鐵板上煎食物",
+   "date": "2025-12",
+   "place": "山下校區",
+   "credit": "",
+   "status": "ok"
+  },
+  "sum-phones": {
+   "drive": "1RahtnycKy6Qmi5wtdOdYNXcRluuFi0Kt",
+   "file": "_MKS0132.jpg",
+   "album": "summer26",
+   "alt": "台下觀眾舉起手機拍舞台",
+   "date": "2026-04-28",
+   "place": "四維堂前",
+   "credit": "",
+   "status": "ok"
+  },
+  "sum-crew": {
+   "drive": "1dvE41Rp6Nj7Ow0Z-SYYsuTEPnxKH8W-6",
+   "file": "_MKS0234.jpg",
+   "album": "summer26",
+   "alt": "演出結束後，表演者和觀眾在舞台前合照",
+   "date": "2026-04-28",
+   "place": "四維堂前",
+   "credit": "",
+   "status": "ok"
+  },
+  "sum-rain": {
+   "drive": "1ozebk4SpyVVM-ytdRjiX7dfnEuD7iLAq",
+   "file": "_MKS0418.jpg",
+   "album": "summer26",
+   "alt": "穿著黃色雨衣的觀眾在舞台前",
+   "date": "2026-04-28",
+   "place": "四維堂前",
+   "credit": "",
+   "status": "ok"
+  },
+  "sum-stage": {
+   "drive": "1br77jhL-Uj9cjlwqV7oQK13OMoSwTtBM",
+   "file": "_MKS0120.jpg",
+   "album": "summer26",
+   "alt": "歌手在藍色燈光下邊彈吉他邊唱",
+   "date": "2026-04-28",
+   "place": "四維堂前",
+   "credit": "",
+   "status": "ok"
+  },
+  "sum-guitar": {
+   "drive": "1QPW1vu3uwwARuLG6ldRls7zOG7w9tGPA",
+   "file": "_MKS0262.jpg",
+   "album": "summer26",
+   "alt": "坐在舞台中央彈吉他的表演者，後方坐滿觀眾",
+   "date": "2026-04-28",
+   "place": "四維堂前",
+   "credit": "",
+   "status": "ok"
+  },
+  "sum-d3": {
+   "drive": "1fLgJcanqjZemSemaPmVZL6IChOqiZrDy",
+   "file": "_MKS0446.jpg",
+   "album": "summer26",
+   "alt": "最後一晚的舞台前坐滿觀眾",
+   "date": "2026-04-28",
+   "place": "四維堂前",
+   "credit": "",
+   "status": "ok"
+  },
+  "eight-1": {
+   "drive": "1WoF1qq7lTCHkvx6Z7xbNVNAyvk8sbOp-",
+   "file": "_MKS0046.jpg",
+   "album": "forum25",
+   "alt": "八長座談上，同學和學校主管同桌討論",
+   "date": "2025-12-09",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "eight-2": {
+   "drive": "1CEt-3cAXzT4OMzG0Guzw7OA6Ugv0xUxn",
+   "file": "_MKS0056.jpg",
+   "album": "forum25",
+   "alt": "同學在八長座談上向主管提問",
+   "date": "2025-12-09",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "eight-3": {
+   "drive": "1GBjWEEV-oLz24nI8U_IWhUsNIxSKoCPB",
+   "file": "_MKS0012.jpg",
+   "album": "forum25",
+   "alt": "主管在座談桌邊回答問題",
+   "date": "2025-12-09",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "eight-4": {
+   "drive": "1CwtQqtNUXz9pcybQeMkNJ1vm0CiB-4nA",
+   "file": "_MKS0028.jpg",
+   "album": "forum25",
+   "alt": "主管們坐在桌邊聽同學發言",
+   "date": "2025-12-09",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "eight-5": {
+   "drive": "1M8_yDy34b98jqg-xe17yiQtzQemn_Kvm",
+   "file": "_MKS0064.jpg",
+   "album": "forum25",
+   "alt": "主管在座談上說明",
+   "date": "2025-12-09",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "light-spark": {
+   "drive": "1N4kmNswmC2rS4KkOqD8yLov14SyGFZbG",
+   "file": "_MKS0063.jpg",
+   "album": "light25",
+   "alt": "工人切割鐵管，火花四濺",
+   "date": "2025-10-02",
+   "place": "指南路",
+   "credit": "",
+   "status": "ok"
+  },
+  "light-crane": {
+   "drive": "1zhKfOWXk5fyCoweoFhleMB-cUQKxqJX0",
+   "file": "_MKS0124.jpg",
+   "album": "light25",
+   "alt": "夜裡吊車把紅綠燈立桿吊起來",
+   "date": "2025-10-02",
+   "place": "指南路",
+   "credit": "",
+   "status": "ok"
+  },
+  "light-spark-v": {
+   "drive": "10tTpWMFP5q91KFH8SIfRqSjdbb3yr2f7",
+   "file": "_MKS0056.jpg",
+   "album": "light25",
+   "alt": "施工時切割鐵件的火花",
+   "date": "2025-10-02",
+   "place": "指南路",
+   "credit": "",
+   "status": "ok"
+  },
+  "light-5": {
+   "drive": "1IaVTMW-FEIoDz56DOcr8QPzyv0HWiuol",
+   "file": "_MKS0028.jpg",
+   "album": "light25",
+   "alt": "戴安全帽的工人在路邊施工",
+   "date": "2025-10-02",
+   "place": "指南路",
+   "credit": "",
+   "status": "ok"
+  },
+  "light-6": {
+   "drive": "1oH8tFeFnP5OElm_XuO3QDsBK8zlfTsoC",
+   "file": "_MKS0074.jpg",
+   "album": "light25",
+   "alt": "工人在夜裡安裝號誌燈具",
+   "date": "2025-10-02",
+   "place": "指南路",
+   "credit": "",
+   "status": "ok"
+  },
+  "light-signal": {
+   "drive": "1YDTZ0sNDjrjJcsDJ2e796ukkZ4PIuwHg",
+   "file": "_MKS0058.jpg",
+   "album": "light25",
+   "alt": "新裝好的行人號誌亮著紅燈",
+   "date": "2025-10-02",
+   "place": "指南路",
+   "credit": "",
+   "status": "ok"
+  },
+  "light-7": {
+   "drive": "11m57MGCGhBoWB3Ig_W01A5dmCNIdvrhU",
+   "file": "_MKS0054.jpg",
+   "album": "light25",
+   "alt": "指南路上的號誌和車流",
+   "date": "2025-10-02",
+   "place": "指南路",
+   "credit": "",
+   "status": "ok"
+  },
+  "rent-1": {
+   "drive": "1MLamfrfmX4XLe0iGm5dLSJwwtoVbRNmI",
+   "file": "_MKS0026.jpg",
+   "album": "rent26",
+   "alt": "學生會和他校學生代表在記者會上舉著標語",
+   "date": "2026-11-18",
+   "place": "立法院",
+   "credit": "",
+   "status": "ok"
+  },
+  "rent-2": {
+   "drive": "10XU-NY1HnOor_WoQtPxH_w5xZO1bUNYu",
+   "file": "_MKS0107.jpg",
+   "album": "rent26",
+   "alt": "學生會幹部在記者會後接受媒體訪問",
+   "date": "2026-11-18",
+   "place": "立法院",
+   "credit": "",
+   "status": "ok"
+  },
+  "rent-3": {
+   "drive": "1MczOB3fseJNRlfZ5VxlHQW9UHJ71Biov",
+   "file": "_MKS0029.jpg",
+   "album": "rent26",
+   "alt": "發言人拿著麥克風說明調查結果",
+   "date": "2026-11-18",
+   "place": "立法院",
+   "credit": "",
+   "status": "ok"
+  },
+  "rent-4": {
+   "drive": "1fNYVhtYFJdAYavIj4o-B6zKFJFGGmcKT",
+   "file": "_MKS0071.jpg",
+   "album": "rent26",
+   "alt": "學生拿著標語在記者會上發言",
+   "date": "2026-11-18",
+   "place": "立法院",
+   "credit": "",
+   "status": "ok"
+  },
+  "vote18": {
+   "drive": "1AcsKai4ZythCJbzxp9AthS6s_LJEMtTG",
+   "file": "_MKS0112.jpg",
+   "album": "vote26",
+   "alt": "記者會上學生們舉著 18 歲公民權的標語",
+   "date": "2026-04-07",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "vote18-2": {
+   "drive": "1iLlpREcsj_xuRBNZNi3sb1oyWeX5Azj6",
+   "file": "_MKS0027.jpg",
+   "album": "vote26",
+   "alt": "舉著標語的學生",
+   "date": "2026-04-07",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "vote18-3": {
+   "drive": "1kvFwLVgGtG9aMJPaKMAMV1JT9qjwX8Ju",
+   "file": "_MKS0064.jpg",
+   "album": "vote26",
+   "alt": "學生在記者會上發言",
+   "date": "2026-04-07",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "rainbow": {
+   "drive": "1mqhERA0miOdTYYAwfrpny9JwGflgFcR4",
+   "file": "_MKS0110-5.jpg",
+   "album": "rainbow26",
+   "alt": "校園路旁掛起彩虹旗",
+   "date": "2026-10-29",
+   "place": "校園道路",
+   "credit": "",
+   "status": "ok"
+  },
+  "rainbow-v": {
+   "drive": "1a401SszeMSaAHLBW10to0mBkxn2VmMLa",
+   "file": "_MKS0119-8.jpg",
+   "album": "rainbow26",
+   "alt": "校園道路兩旁的彩虹旗",
+   "date": "2026-10-29",
+   "place": "校園道路",
+   "credit": "",
+   "status": "ok"
+  },
+  "rainbow-3": {
+   "drive": "1lSMT8EWOAcPfYopoig7TlgRx5xUCbXmE",
+   "file": "_MKS0010-1.jpg",
+   "album": "rainbow26",
+   "alt": "天空下飄揚的彩虹旗",
+   "date": "2026-10-29",
+   "place": "校園道路",
+   "credit": "",
+   "status": "ok"
+  },
+  "rainbow-4": {
+   "drive": "1WjpP4pHBCl9phcJYO-0stDzEF8DoorTm",
+   "file": "_MKS0121-9.jpg",
+   "album": "rainbow26",
+   "alt": "走在彩虹旗下的行人",
+   "date": "2026-10-29",
+   "place": "校園道路",
+   "credit": "",
+   "status": "ok"
+  },
+  "fresh": {
+   "drive": "1G8vk2968zy6ME2cmfQflyx_krXBpzX75",
+   "file": "_MKS0203-編輯.jpg",
+   "album": "fresh26",
+   "alt": "新生定位營上，學生會幹部拿著麥克風對坐滿體育館的新生說話",
+   "date": "2026-09-03",
+   "place": "體育館",
+   "credit": "",
+   "status": "ok"
+  },
+  "fresh-2": {
+   "drive": "1nBL9y2TRN3FWkkvPMQH3tEsQC1YWFeCv",
+   "file": "_MKS0008-編輯-1.jpg",
+   "album": "fresh26",
+   "alt": "幹部在台上對新生講話",
+   "date": "2026-09-03",
+   "place": "體育館",
+   "credit": "",
+   "status": "ok"
+  },
+  "fresh-3": {
+   "drive": "1EJCgjmsCDTr1REFvlNpWoVQbY52_B0v9",
+   "file": "_MKS0029.jpg",
+   "album": "fresh26",
+   "alt": "新生定位營台下的師長",
+   "date": "2026-09-03",
+   "place": "體育館",
+   "credit": "",
+   "status": "ok"
+  },
+  "fresh-4": {
+   "drive": "1S9guLkc7-ecIYGuYBir3IsDMJz21g0mi",
+   "file": "_MKS0126-編輯.jpg",
+   "album": "fresh26",
+   "alt": "幹部拿著麥克風和講稿說話",
+   "date": "2026-09-03",
+   "place": "體育館",
+   "credit": "",
+   "status": "ok"
+  },
+  "talk-hall": {
+   "drive": "1q-jRVHPU-W3adMDI3rtXJpErFiedKjHJ",
+   "file": "_MKS0193.jpg",
+   "album": "talk26",
+   "alt": "坐滿人的演講廳",
+   "date": "2026-03-26",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "talk-qa": {
+   "drive": "1iLKQFoLsveIC7Nff86FL4AupadXCBhci",
+   "file": "_MKS0420.jpg",
+   "album": "talk26",
+   "alt": "戴紅帽的同學拿麥克風提問",
+   "date": "2026-03-26",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "team-2": {
+   "drive": "1qI0sHmQCOY_P9XqO3RligLlQZ8VG4zHo",
+   "file": "_MKS0105.jpg",
+   "album": "talk26",
+   "alt": "兩位學生會幹部在會場合照",
+   "date": "2026-03-26",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "air-plaza": {
+   "drive": "1HBUoDsfRFFC_mdRfKyB8WDydmUkj43pA",
+   "file": "DJI_20260712111151_0018_D.DNG",
+   "album": "campus",
+   "alt": "從正上方拍的校園廣場和樹",
+   "date": "2026-07-12",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "air-court": {
+   "drive": "1g2JcZvA4Yz3TKOdjEdTTU25uMpkK3VaS",
+   "file": "DJI_20260712111730_0041_D.DNG",
+   "album": "campus",
+   "alt": "從正上方拍的中庭綠地",
+   "date": "2026-07-12",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "air-fountain": {
+   "drive": "1l_ZLalRiCd200v8gftwZEEmtpYzGK1kp",
+   "file": "DJI_20260725101311_0001_D.DNG",
+   "album": "campus",
+   "alt": "從空中拍的校園步道和綠地",
+   "date": "2026-07-12",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "air-road": {
+   "drive": "1qFf9uXq2zaykwHQVfa8e4E5_vRooD6E8",
+   "file": "DJI_20260712105735_0004_D.DNG",
+   "album": "campus",
+   "alt": "從空中拍的山上宿舍區，彎曲的道路穿過樹林",
+   "date": "2026-07-12",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  },
+  "air-dorm": {
+   "drive": "1Y1KNSxpkyOzYuASJxQPIi2A7LOCYLWs9",
+   "file": "DJI_20260712105813_0007_D.DNG",
+   "album": "campus",
+   "alt": "從空中拍的山上宿舍和樹林",
+   "date": "2026-07-12",
+   "place": "",
+   "credit": "",
+   "status": "ok"
+  }
+ }
+}

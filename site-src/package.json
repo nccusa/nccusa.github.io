@@ -1,0 +1,14 @@
+{
+  "name": "nccusa-site",
+  "private": true,
+  "type": "module",
+  "description": "政大學生會官網首頁的產生器：content/ 的內容＋照片 → 靜態網頁",
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs --preview"
+  },
+  "dependencies": {
+    "sharp": "0.33.5"
+  }
+}

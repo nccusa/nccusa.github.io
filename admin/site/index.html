@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>官網後台｜政大學生會</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/700.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<div id="app"></div>
+<script>
+  // 正式版才需要登入元件；試用模式不用
+  if (/(^|\.)nccusa\.tw$/.test(location.hostname) && !/[?&]demo/.test(location.search)) document.write('<script src="/assets/vendor/supabase.js?v=2"><\/script>');
+</script>
+<script type="module" src="editor.js"></script>
+</body>
+</html>

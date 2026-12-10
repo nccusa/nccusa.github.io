@@ -1,0 +1,63 @@
+# 發布官網：後台按「發布」、或 main 有新的程式碼時，產生網站並放上 GitHub Pages（nccusa.tw）。
+# 要先把 repo 的 Settings → Pages → Build and deployment → Source 改成「GitHub Actions」。
+name: 發布官網
+on:
+  repository_dispatch:
+    types: [site-publish]
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site-src/package-lock.json
+      - name: 安裝
+        working-directory: site-src
+        run: npm ci
+      - name: 沿用之前下載過的照片
+        uses: actions/cache@v4
+        with:
+          path: site-src/.cache
+          key: site-photos-${{ github.run_id }}
+          restore-keys: site-photos-
+      - name: 讀已發布的內容、下載照片
+        working-directory: site-src
+        env:
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+        run: node scripts/fetch.mjs
+      - name: 產生首頁
+        working-directory: site-src
+        run: node scripts/build.mjs --out ../_home
+      - name: 組合整個網站
+        run: |
+          mkdir _site
+          # 其他頁面（活動、連結、幹部入口……）照原樣放上去
+          for f in * .[!.]*; do case "$f" in .git|.github|site-src|supabase|_home|_site) ;; *) cp -a "$f" _site/ ;; esac; done
+          # 首頁、照片、給 AI 讀的說明換成剛產生的
+          cp -a _home/. _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

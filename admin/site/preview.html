@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>官網預覽（草稿）</title></head>
+<body style="font-family:system-ui,sans-serif;padding:40px;color:#14171C;background:#EEF0F2">
+<p id="msg">產生預覽中…</p>
+<script type="module">
+// 用後台存在這台電腦的草稿，加上和正式發布同一份版面範本，畫出發布後的樣子。
+const DEMO = !/(^|\.)nccusa\.tw$/.test(location.hostname) || /[?&]demo/.test(location.search);
+const ROOT = new URL(DEMO ? '../../' : '/', location.href).href;
+const fail = m => { document.getElementById('msg').textContent = m; };
+try {
+  const raw = localStorage.getItem('nccusa-site-preview');
+  if (!raw) throw new Error('找不到草稿。請回到官網後台，按「看預覽」。');
+  const { docs } = JSON.parse(raw);
+  const { render } = await import(ROOT + 'assets/home-render.mjs?v=' + Date.now());
+  let X = {};
+  try { X = await (await fetch(ROOT + 'img/index.json', { cache: 'no-cache' })).json(); } catch (_) { }
+  const { library, ...S } = docs;
+  let { html } = render(S, library, X, { preview: true, admin: ROOT + 'admin/site/' });
+  const banner = '<div style="position:fixed;z-index:9999;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#FFD23F;color:#14171C;font:700 14px/1.4 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.18)">預覽：這是草稿，還沒發布。黃色「待確認」只有預覽看得到。' + (/back=1/.test(location.search) ? '<a href="' + ROOT + 'admin/site/' + (DEMO ? 'index.html' : '') + '" style="margin-left:12px;color:#14171C">回後台</a>' : '') + '</div>';
+  // 有 <base> 的時候，頁內錨點（#rights）會跳回真的首頁，所以這裡改成在預覽頁內捲動
+  const keep = '<script>document.addEventListener("click",function(e){var a=e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:"smooth"});});<\/script>';
+  html = html.replace('<head>', `<head><base href="${ROOT}">`).replace('</body>', banner + keep + '</body>');
+  const hash = location.hash;
+  document.open(); document.write(html); document.close();
+  if (hash) addEventListener('load', () => { const el = document.querySelector(hash); if (el) el.scrollIntoView(); });
+} catch (e) { fail('預覽失敗：' + (e.message || e)); }
+</script>
+</body>
+</html>

@@ -58,6 +58,8 @@
       show: (m) => !!m.scarfRole },
     { id: 'scarf-scan', name: '領巾領取掃描', desc: '現場掃 QR code 核對領取', href: '/scarf/preorder/admin/scan.html', icon: 'scan',
       show: (m) => !!m.scarfRole },
+    { id: 'site', name: '官網內容', desc: '改官網上的文字和照片，正副會發布', href: '/admin/site/', icon: 'site',
+      show: (m) => m.profile && m.profile.status === 'active' && m.profile.department !== '學生議會' },
     { id: 'council', name: '議會文件產生器', desc: '提案單、咨文、工作報告', href: '/council-docs/', icon: 'doc',
       show: (m) => m.profile && m.profile.status === 'active' },
   ];
@@ -71,6 +73,7 @@
     scarf: '<path d="M7 3c0 6 3 8 5 8s5-2 5-8"/><path d="M9.5 10.5L7 21l3-1 2 1.5L13.5 11"/><path d="M14.5 10.5L17 21l-3-1"/>',
     scan: '<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M7 12h10"/>',
     doc: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    site: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="9" cy="14.5" r="2"/><path d="M13 13h5M13 16h3"/>',
   };
   const icon = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ''}</svg>`;
 

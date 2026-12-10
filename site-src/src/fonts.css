@@ -1,0 +1,6 @@
+/* 字體：思源黑體（Noto Sans TC）和 Barlow Condensed（數字、日期），從 jsDelivr 載入 */
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/500.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/700.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/900.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/500.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css");
