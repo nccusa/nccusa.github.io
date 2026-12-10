@@ -636,7 +636,7 @@ async function publishDialog() {
   const usedIds = new Set(); JSON.stringify(Object.fromEntries(Object.entries(st.docs).filter(([k]) => k !== 'library').map(([k, d]) => [k, d.saved])), (k, v) => { if ((k === 'photo' || k === 'cover') && typeof v === 'string') usedIds.add(v); if (k === 'items' && Array.isArray(v) && v.every(x => typeof x === 'string')) v.forEach(x => usedIds.add(x)); return v; });
   const notOk = [...usedIds].filter(id => !lib.photos[id] || lib.photos[id].status !== 'ok');
   const noAlt = Object.entries(lib.photos).filter(([, p]) => p.status === 'ok' && !(p.alt || '').trim()).map(([id]) => id);
-  const note = h('textarea', { rows: 2, placeholder: '例：更新權益部 12 月進度、換首屏照片' });
+  const note = h('textarea', { rows: 2, placeholder: '例：更新權益部 12 月進度、換首頁照片' });
   const body = h('div', { class: 'pub' },
     keys.length ? h('p', {}, '這次會更新：', h('b', {}, names.join('、'))) : h('p', {}, '草稿和網站上的內容一樣，沒有東西要發布。'),
     vfs.length ? h('div', { class: 'warnbox' }, h('b', {}, `還有 ${vfs.length} 個「待確認」沒清掉`), h('p', {}, '這些地方在正式網站上不會有黃色標記，但內容會照樣出現。確定都對了再發布。'), h('ul', {}, ...vfs.slice(0, 6).map(v => h('li', {}, v)))) : null,

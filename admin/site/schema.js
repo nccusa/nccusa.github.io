@@ -9,11 +9,11 @@ const VERIFY = { k: 'verify', t: 'text', label: '還沒確認的地方', help: '
 
 export const SECTIONS = [
   {
-    key: 'hero', title: '首屏照片', where: '網站最上面，滿版輪播的大照片和大標',
+    key: 'hero', title: '首頁照片', where: '網站最上面，滿版輪播的大照片、大標和副標',
     anchor: '#top',
     fields: [
       { k: 'title', t: 'text', label: '大標', max: 8, help: '字很大，建議 5 個字。' },
-      { k: 'lede', t: 'textarea', label: '大標下面那一句', max: 60, help: '一句話說學生會是什麼。' },
+      { k: 'lede', t: 'textarea', label: '副標', max: 60, help: '大標下面那一句，用一句話說學生會是什麼。' },
       { k: 'slides', t: 'list', label: '輪播照片', itemLabel: '照片', min: 1, max: 8, summary: 'caption',
         help: '每 6.5 秒換一張。建議放 3～6 張橫式照片，第一張最重要（打開網站第一眼看到的）。',
         fields: [
@@ -23,7 +23,7 @@ export const SECTIONS = [
     ]
   },
   {
-    key: 'intro', title: '學生會簡介', where: '首屏下面的第一段文字和「最近」列表',
+    key: 'intro', title: '學生會簡介', where: '首頁照片下面的第一段文字和「最近」列表',
     anchor: '#intro',
     fields: [
       { k: 'body', t: 'textarea', label: '簡介', rows: 6, max: 260, help: '第一段會用大字顯示，第二段以後用一般大小。Google 和 AI 常常直接引用這段，請寫事實，不要寫口號。' },
