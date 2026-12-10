@@ -1,0 +1,277 @@
+/* 政大學生會官網（2026-12 第一版，風格 A「指南山」）
+   顏色、字體、間距、動畫都在這個檔案；各頁的 HTML 只放內容。
+   原則：白底和霧藍底、不用黑色底；文字少、易用性優先；動畫都尊重「減少動態」設定。 */
+
+@view-transition { navigation: auto; }
+
+:root {
+  --navy: #1B2840;      /* 學生會主色：標題、按鈕、最近的山 */
+  --ink-2: #34445E;     /* 內文次要文字 */
+  --slate: #4F6584;     /* 小字、遠山的線 */
+  --mist: #EEF2F5;      /* 霧藍底 */
+  --r1: #D8E0E8; --r2: #B9C7D5; --r3: #8496AD;   /* 三層山的顏色，由遠到近 */
+  --l1: #9FB0C2; --l2: #7F93AB;                  /* 遠山的稜線 */
+  --moss: #2F6B4F;      /* 唯一的強調色：連結、焦點、圓點 */
+  --serif: 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --sans: 'Noto Sans TC', 'Noto Sans CJK TC', system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --wrap: 1200px;
+  --pad: clamp(20px, 5vw, 64px);
+  --ease-in: cubic-bezier(.16, 1, .3, 1);
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 24px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); font-size: 17px; line-height: 1.8; color: var(--navy); background: #fff; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+h1, h2, h3 { line-height: 1.3; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--navy); text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+a:hover { color: var(--moss); }
+:focus-visible { outline: 3px solid var(--moss); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: -9999px; top: 12px; z-index: 50; background: #fff; padding: 10px 16px; border-radius: 8px; }
+.skip:focus { left: 16px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--pad); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- 導覽列 ---------- */
+.nav { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: .04em; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.menu { display: flex; align-items: center; gap: 32px; font-weight: 500; }
+.menu a { position: relative; text-decoration: none; padding: 12px 0; }
+.menu a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: var(--moss); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-in); }
+.menu a:hover::after, .menu a[aria-current="page"]::after { transform: scaleX(1); }
+.menu a[aria-current="page"] { font-weight: 700; }
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .menu-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--navy); border-radius: 9999px; background: #fff; color: var(--navy); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .menu { position: absolute; top: calc(100% - 8px); left: var(--pad); right: var(--pad); display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 6px 20px; background: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(27, 40, 64, .18); }
+  .menu.open { display: flex; }
+  .menu a { padding: 14px 0; border-bottom: 1px solid var(--mist); }
+  .menu a:last-child { border-bottom: 0; }
+  .menu a::after { display: none; }
+}
+
+/* ---------- 首屏：霧藍底＋指南山稜線＋雨 ---------- */
+.hero { position: relative; overflow: hidden; background: var(--mist); isolation: isolate; }
+.hero > .wrap { width: 100%; }
+.hero-body { position: relative; z-index: 3; display: flex; justify-content: space-between; gap: 40px; }
+.hero-home { min-height: min(100svh, 980px); display: flex; flex-direction: column; }
+.hero-home .hero-body { flex: 1; padding-top: clamp(32px, 7vh, 96px); padding-bottom: clamp(250px, 30vw, 380px); }
+.hero h1 { font-family: var(--serif); font-weight: 900; letter-spacing: .02em; line-height: 1.22; }
+.hero-home h1 { font-size: clamp(44px, 1.6rem + 4.8vw, 92px); }
+.hero h1 .ln { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.hero h1 .ln > span { display: block; }
+.lead { margin-top: 28px; max-width: 30em; font-size: clamp(17px, 1rem + .25vw, 19px); line-height: 1.85; color: var(--ink-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 9999px; font-weight: 700; font-size: 16px; text-decoration: none; transition: background-color .15s var(--ease), transform .15s var(--ease); }
+.btn:active { transform: scale(.98); }
+.btn-solid { background: var(--navy); color: #fff; }
+.btn-solid:hover { background: #2A3B5C; color: #fff; }
+.btn-line { border: 1.5px solid var(--navy); }
+.btn-line:hover { background: #fff; color: var(--navy); }
+.vert { margin: 0; writing-mode: vertical-rl; font-family: var(--serif); font-weight: 600; font-size: 17px; letter-spacing: .42em; color: var(--slate); }
+
+.ridges { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 2; width: 100%; height: clamp(220px, 26vw, 360px); pointer-events: none; view-transition-name: ridges; }
+.ridges .layer { will-change: transform; }
+.ridges .line { stroke-dasharray: 3000; stroke-dashoffset: 0; }
+.rain { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .6s var(--ease); }
+.rain i { position: absolute; top: 0; width: 1px; background: linear-gradient(rgba(27, 40, 64, 0), rgba(27, 40, 64, .26)); }
+.hero.dry .rain { opacity: 0; }
+.fog { position: absolute; z-index: 2; left: -40%; width: 70%; height: 120px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0)); pointer-events: none; }
+.rain-toggle { position: absolute; z-index: 4; right: var(--pad); bottom: 18px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 9999px; background: transparent; color: var(--slate); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.rain-toggle:hover { color: var(--navy); background: var(--mist); }
+.rain-toggle svg { width: 20px; height: 20px; }
+
+/* 子頁的小首屏 */
+.hero-sub .hero-body { display: block; padding-top: clamp(24px, 5vw, 64px); padding-bottom: clamp(140px, 15vw, 210px); }
+.hero-sub h1 { font-size: clamp(40px, 1.4rem + 3.4vw, 72px); }
+.hero-sub .lead { margin-top: 20px; }
+.hero-sub .ridges { height: clamp(120px, 14vw, 200px); }
+
+@media (max-width: 760px) {
+  .vert { display: none; }
+  .rain-toggle { bottom: 8px; }
+}
+
+/* ---------- 區塊 ---------- */
+.sec { padding-block: clamp(64px, 8vw, 112px); }
+.band { background: var(--mist); }
+.h2 { font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 1.3rem + 1.6vw, 40px); letter-spacing: .12em; }
+.head-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.head-row a { padding: 10px 0; font-weight: 700; }
+.note { margin-top: 12px; color: var(--ink-2); }
+
+.cols { display: flex; flex-wrap: wrap; gap: 56px 64px; margin-top: 56px; }
+.cols > * { flex: 1 1 280px; min-width: 0; border-top: 2px solid var(--navy); padding-top: 28px; }
+.cols svg { width: 40px; height: 40px; }
+.cols h3 { margin: 20px 0 12px; font-family: var(--serif); font-size: 26px; font-weight: 700; }
+.cols p { color: var(--ink-2); }
+.more { display: inline-block; margin-top: 14px; padding: 10px 0; font-weight: 700; }
+
+/* 活動「步道」：首頁和活動頁共用 */
+.trail { display: flex; flex-wrap: wrap; gap: 48px; margin-top: 56px; }
+.trail li { position: relative; flex: 1 1 300px; min-width: 0; padding-top: 40px; }
+.trail li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-top: 2px dashed var(--r3); transform-origin: left; }
+.trail .dot { position: absolute; top: -7px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--moss); }
+.trail .dot.open { background: #fff; border: 2px solid var(--moss); }
+.trail .date { font-family: var(--serif); font-weight: 900; font-size: 44px; line-height: 1; }
+.trail .date small { margin-left: 10px; font-size: 18px; font-weight: 600; }
+.trail h3 { margin: 18px 0 6px; font-size: 22px; font-weight: 700; }
+.trail h3 a { text-decoration: none; }
+.trail h3 a:hover { text-decoration: underline; }
+.trail p { font-size: 16px; color: var(--ink-2); }
+.tag { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 9999px; background: #E3EEE8; color: var(--moss); font-size: 14px; font-weight: 700; }
+.empty { margin-top: 40px; padding: 28px; border: 2px dashed var(--r2); border-radius: 16px; color: var(--ink-2); }
+
+/* 活動頁：已結束的清單 */
+.past { margin-top: 32px; border-top: 1px solid var(--r1); }
+.past li { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--r1); }
+.past .when { font-family: var(--serif); font-weight: 700; color: var(--slate); }
+.past b { display: block; font-weight: 700; }
+.past b a { text-decoration: none; } .past b a:hover { text-decoration: underline; }
+.past div span { display: block; color: var(--ink-2); font-size: 16px; }
+@media (max-width: 560px) { .past li { grid-template-columns: minmax(0, 1fr); } }
+
+/* 關於頁 */
+.depts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 64px; margin-top: 48px; }
+.depts div { padding: 24px 0; border-top: 1px solid var(--r2); }
+.depts dt { font-family: var(--serif); font-weight: 700; font-size: 21px; }
+.depts dd { margin-top: 6px; color: var(--ink-2); }
+.year { margin-top: 48px; position: relative; }
+.year li { position: relative; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 24px; padding: 0 0 32px; }
+.year li::before { content: ""; position: absolute; left: calc(6.5em + 3px); top: 14px; bottom: -14px; width: 2px; background: var(--r2); }
+.year li:last-child::before { display: none; }
+.year .m { font-family: var(--serif); font-weight: 900; font-size: 22px; text-align: right; }
+.year .m + div { position: relative; padding-left: 28px; }
+.year .m + div::before { content: ""; position: absolute; left: -9px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--moss); }
+.prose { max-width: 640px; }
+.prose p + p { margin-top: 1em; }
+.prose h2 { margin: 56px 0 16px; font-family: var(--serif); font-weight: 700; font-size: 26px; letter-spacing: .06em; }
+.prose h2:first-child { margin-top: 0; }
+.prose ul { margin-top: 12px; padding-left: 1.2em; list-style: disc; }
+.prose li + li { margin-top: 6px; }
+.prose ul + p { margin-top: 1em; }
+.prose table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 16px; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--r1); }
+.prose th { width: 7.5em; font-weight: 700; }
+.stamp { margin-top: 48px; font-size: 15px; color: var(--slate); }
+
+/* 常用連結頁：IG 簡介連過來的那一頁，手機上要好點 */
+.links { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin-top: 40px; }
+.links a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 14px 24px; border-radius: 16px; background: #fff; border: 1.5px solid var(--r2); text-decoration: none; overflow: hidden; transition: border-color .3s var(--ease); }
+.links a::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--moss); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-in); }
+.links a:hover { border-color: var(--navy); color: var(--navy); }
+.links a:hover::after { transform: scaleX(1); }
+.links b { display: block; font-size: 19px; }
+.links small { display: block; font-size: 15px; color: var(--ink-2); line-height: 1.5; }
+.links svg { width: 26px; height: 26px; flex: none; }
+.links .main { background: var(--navy); border-color: var(--navy); color: #fff; }
+.links .main small { color: #D8E0E8; }
+.links .main:hover { color: #fff; }
+.social { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.social a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 9999px; border: 1.5px solid var(--navy); font-weight: 700; text-decoration: none; }
+.social a:hover { background: var(--mist); color: var(--navy); }
+
+/* ---------- 頁尾 ---------- */
+.foot { position: relative; padding-top: 110px; }
+.foot-ridge { position: absolute; left: 0; top: 0; width: 100%; height: 90px; }
+.foot-grid { display: flex; flex-wrap: wrap; gap: 48px; justify-content: space-between; padding-block: 24px 40px; }
+.foot-name { font-family: var(--serif); font-weight: 900; font-size: clamp(36px, 1.6rem + 2.2vw, 56px); line-height: 1.2; letter-spacing: .06em; }
+.foot-grid .note a { font-weight: 700; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 64px; line-height: 2.5; }
+.foot-links ul { display: flex; flex-direction: column; }
+.foot-links a { text-decoration: none; }
+.foot-links a:hover { text-decoration: underline; }
+.fine { padding-block: 20px 36px; border-top: 1px solid var(--mist); font-size: 14px; color: var(--slate); }
+
+/* ---------- 動畫（設定「減少動態」的人看不到） ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .ridges .line { animation: draw 2.6s var(--ease-in) both; }
+  .ridges .fill { animation: fade 1.4s var(--ease) both; }
+  .reveal .ln > span { animation: up 1.1s var(--ease-in) both; }
+  .reveal .fade { animation: fade .9s var(--ease) both; }
+  .rain i { animation: fall linear infinite; }
+  .fog { animation: drift 60s linear infinite; }
+  .js .watch .trail li::before, .js .trail.watch li::before { transform: scaleX(0); transition: transform 1.4s var(--ease-in); }
+  .js .watch .trail .dot, .js .trail.watch .dot { transform: scale(0); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1) .35s; }
+  .js .watch.in .trail li::before, .js .trail.watch.in li::before { transform: none; }
+  .js .watch.in .trail .dot, .js .trail.watch.in .dot { transform: none; }
+  .trail li:nth-child(2)::before, .trail li:nth-child(2) .dot { transition-delay: .18s; }
+  .trail li:nth-child(3)::before, .trail li:nth-child(3) .dot { transition-delay: .36s; }
+  .js .foot-ridge path { stroke-dasharray: 3000; stroke-dashoffset: 3000; transition: stroke-dashoffset 2.4s var(--ease-in); }
+  .js .foot.in .foot-ridge path { stroke-dashoffset: 0; }
+  ::view-transition-old(ridges), ::view-transition-new(ridges) { animation-duration: .6s; animation-timing-function: var(--ease-in); height: 100%; }
+}
+@keyframes draw { from { stroke-dashoffset: 3000; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes up { from { transform: translateY(108%); } }
+@keyframes fall { from { transform: translateY(-160px); } to { transform: translateY(105vh); } }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(260%); } }
+
+/* ---------- 第二輪：更多互動 ---------- */
+/* 即時天氣：木柵現在下雨就下雨，晴天有一點陽光，晚上有月亮（底色不變黑） */
+.sky-glow { position: absolute; z-index: 0; top: -180px; right: -120px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 244, 214, .9), rgba(255, 244, 214, 0)); opacity: 0; transition: opacity 2s var(--ease); pointer-events: none; }
+.hero.sunny .sky-glow { opacity: 1; }
+.moon { position: absolute; z-index: 0; top: 120px; right: 18%; width: 46px; height: 46px; border-radius: 50%; box-shadow: inset -12px 6px 0 0 #C9D3DE; opacity: 0; transition: opacity 2s var(--ease); pointer-events: none; }
+.hero.night .moon { opacity: 1; }
+.hero.night { background: #E4E9EF; }
+.hero.foggy .fog { opacity: 1; }
+.fog { opacity: .55; transition: opacity 2s var(--ease); }
+.fog.f2 { top: auto; height: 160px; animation-duration: 84s !important; animation-delay: -30s !important; }
+.weather { position: absolute; z-index: 4; left: var(--pad); bottom: 22px; margin: 0; font-size: 15px; font-weight: 500; color: var(--slate); opacity: 0; transition: opacity .8s var(--ease); }
+.weather.ready { opacity: 1; }
+.rain { transform: skewX(var(--wind, -6deg)); transform-origin: top; transition: opacity .6s var(--ease), transform 1.2s var(--ease); }
+@media (max-width: 760px) { .weather { bottom: 14px; font-size: 14px; } .moon { right: 10%; top: 90px; } }
+
+/* 往下捲、再往上捲時出現的頂部選單 */
+.topbar { position: fixed; z-index: 40; left: 0; right: 0; top: 0; background: rgba(255, 255, 255, .86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--r1); transform: translateY(-105%); transition: transform .35s var(--ease); }
+.topbar.show { transform: none; }
+.topbar .nav { padding-block: 10px; }
+.topbar .brand svg { width: 28px; height: 28px; }
+
+/* 按鈕：滑過去時顏色從左邊推進來 */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-in); }
+.btn-solid::before { background: var(--moss); }
+.btn-line::before { background: #fff; }
+.btn:hover::before { transform: scaleX(1); }
+.btn-solid:hover { background: var(--navy); }
+
+/* 「學生會在做什麼」清單 */
+.doing { margin-top: 48px; border-top: 2px solid var(--navy); }
+.doing li { display: grid; grid-template-columns: minmax(7em, 13em) minmax(0, 1fr); gap: 8px 40px; padding: 28px 0; border-bottom: 1px solid var(--r2); }
+.doing h3 { font-family: var(--serif); font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 14px; }
+.doing h3 svg { width: 34px; height: 34px; flex: none; }
+.doing p { color: var(--ink-2); align-self: center; }
+.doing a { font-weight: 700; }
+@media (max-width: 640px) { .doing li { grid-template-columns: minmax(0, 1fr); } }
+
+/* 一年的時間軸：現在這個月會標出來 */
+.year li.now .m { color: var(--moss); }
+.year li.now .m + div::before { background: var(--moss); box-shadow: 0 0 0 6px rgba(47, 107, 79, .16); }
+.year .here { display: inline-block; margin-right: 10px; padding: 0 10px; border-radius: 9999px; background: #E3EEE8; color: var(--moss); font-size: 13px; font-weight: 700; vertical-align: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 線條圖示、標題：捲到才畫出來 */
+  .js .draw path, .js .draw rect, .js .draw circle { stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 1.6s var(--ease-in); }
+  .js .in .draw path, .js .in .draw rect, .js .in .draw circle, .js .draw.in path { stroke-dashoffset: 0; }
+  .js .wipe { clip-path: inset(0 100% 0 0); transition: clip-path 1s var(--ease-in); }
+  .js .wipe.in, .js .in .wipe { clip-path: inset(0 0 0 0); }
+  .js .rise { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .9s var(--ease-in); }
+  .js .in .rise, .js .rise.in { opacity: 1; transform: none; }
+  .js .in .rise:nth-child(2) { transition-delay: .08s; } .js .in .rise:nth-child(3) { transition-delay: .16s; } .js .in .rise:nth-child(4) { transition-delay: .24s; } .js .in .rise:nth-child(5) { transition-delay: .32s; } .js .in .rise:nth-child(6) { transition-delay: .4s; } .js .in .rise:nth-child(7) { transition-delay: .48s; }
+  .js .year::before { content: ""; position: absolute; left: calc(6.5em + 3px); top: 14px; width: 2px; height: calc(100% - 46px); background: var(--moss); transform: scaleY(0); transform-origin: top; transition: transform 2.2s var(--ease-in); z-index: 1; }
+  .js .in .year::before { transform: scaleY(1); }
+  .year li.now .m + div::before { animation: pulse 2.4s var(--ease) infinite; }
+  .vert { animation: brush 1.6s .6s var(--ease-in) both; }
+  ::view-transition-new(root) { animation: vt-in .5s var(--ease-in) both; }
+  ::view-transition-old(root) { animation: fade .25s var(--ease) reverse both; }
+}
+@keyframes brush { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(47, 107, 79, 0); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
