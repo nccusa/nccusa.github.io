@@ -397,7 +397,7 @@
   /* ---------- 幹部入口彩蛋 ----------
      桌機：依序按 ↑ ↓ ← →（只記錄最後四個按鍵，不攔截，方向鍵照樣能捲頁面；在輸入框裡不算）
      手機：2 秒內連點左上角標誌 5 下（前 4 下照原本行為回到頁首，第 5 下才攔下來）
-     觸發後：暗角＋對焦框縮放約 0.4 秒 → 合焦鎖定約 0.4 秒 → 前往頁尾「幹部登入」的網址 */
+     觸發後：暗角＋對焦框從角落滑進來、掠過、定在中央約 0.55 秒 → 合焦鎖定約 0.4 秒 → 前往頁尾「幹部登入」的網址 */
   (function () {
     var adminA = $('[data-admin-link]');
     if (!adminA) return;
@@ -412,11 +412,17 @@
       af.setAttribute('role', 'status');
       af.setAttribute('aria-live', 'assertive');
       af.innerHTML = '<div class="af-vig"></div><div class="af-box"><i></i><i></i><i></i><i></i><span class="af-pt"></span></div><p class="af-msg"><b></b>AF LOCK｜切換至幹部後台</p>';
+      // 每次從不同的角落滑進來
+      var box = af.querySelector('.af-box'), sx = Math.random() < .5 ? -1 : 1, sy = Math.random() < .5 ? -1 : 1;
+      box.style.setProperty('--ax', (sx * (18 + Math.random() * 10)).toFixed(1) + 'vw');
+      box.style.setProperty('--ay', (sy * (12 + Math.random() * 8)).toFixed(1) + 'vh');
+      box.style.setProperty('--bx', (-sx * (5 + Math.random() * 4)).toFixed(1) + 'vw');
+      box.style.setProperty('--by', (-sy * (3 + Math.random() * 3)).toFixed(1) + 'vh');
       document.body.appendChild(af);
       setTimeout(function () {
         af.classList.add('lock');
         setTimeout(function () { location.href = adminA.href; }, 400);
-      }, still ? 0 : 400);
+      }, still ? 0 : 550);
     }
     var CODE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], keys = [];
     document.addEventListener('keydown', function (e) {

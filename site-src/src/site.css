@@ -596,7 +596,7 @@ html { overflow-x: clip; }
 /* ---------- 幹部入口彩蛋：相機對焦鎖定（2026-12-11） ---------- */
 .af { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; pointer-events: none; }
 .af-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, var(--af-dim) 62%, var(--af-dim-edge) 100%); }
-.af-box { position: relative; width: min(56vw, 360px); aspect-ratio: 3 / 2; }
+.af-box { position: relative; width: min(56vw, 360px); aspect-ratio: 3 / 2; --ax: -24vw; --ay: -16vh; --bx: 7vw; --by: 5vh; }
 .af-box i { position: absolute; width: 22%; height: 30%; border: 0 solid var(--af-frame); }
 .af-box i:nth-child(1) { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; }
 .af-box i:nth-child(2) { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; }
@@ -610,11 +610,18 @@ html { overflow-x: clip; }
 .af.lock .af-msg { visibility: visible; }
 @media (prefers-reduced-motion: no-preference) {
   .af-vig { animation: af-dim .18s var(--ease) both; }
-  .af-box { animation: af-hunt .4s var(--ease) both; }
+  .af-box { animation: af-hunt .55s cubic-bezier(.45, 0, .2, 1) both; }
   .af.lock .af-box { animation: af-snap .16s var(--out) both; }
   .af.lock .af-msg { animation: af-msg .2s var(--out) both; }
 }
 @keyframes af-dim { from { opacity: 0; } }
-@keyframes af-hunt { 0% { transform: scale(1.22); opacity: 0; } 35% { transform: scale(.94); opacity: 1; } 70% { transform: scale(1.04); } 100% { transform: scale(1); } }
+/* 對焦框從畫面一角滑進來，掠過一個點、稍微衝過頭，再回到中央定住 */
+@keyframes af-hunt {
+  0% { transform: translate(var(--ax), var(--ay)) scale(1.28); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(var(--bx), var(--by)) scale(.93); }
+  78% { transform: translate(calc(var(--bx) * -.3), calc(var(--by) * -.3)) scale(1.04); }
+  100% { transform: translate(0, 0) scale(1); }
+}
 @keyframes af-snap { 50% { transform: scale(.97); } }
 @keyframes af-msg { from { opacity: 0; transform: translate(-50%, 6px); } }
