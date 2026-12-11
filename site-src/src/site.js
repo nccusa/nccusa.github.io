@@ -13,7 +13,20 @@
 
   /* ---------- 頁首：手機選單 ---------- */
   var top = $('#top'), menu = $('#menu'), nav = $('#nav');
-  function setMenu(open) { top.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open); }
+  var lockY = 0;
+  function lockPage(on) {
+    // 手機選單打開時把頁面固定住（iOS Safari 只設 overflow: hidden 還是會捲）
+    var b = document.body, h = document.documentElement;
+    if (on) {
+      if (b.style.position === 'fixed') return;
+      lockY = window.scrollY; h.classList.add('menu-open');
+      b.style.position = 'fixed'; b.style.top = -lockY + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+    } else if (b.style.position === 'fixed') {
+      b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.width = '';
+      h.classList.remove('menu-open'); h.style.scrollBehavior = 'auto'; window.scrollTo(0, lockY); h.style.scrollBehavior = '';
+    }
+  }
+  function setMenu(open) { top.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); lockPage(open); }
   menu.addEventListener('click', function () { setMenu(!top.classList.contains('open')); });
   nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && top.classList.contains('open')) { setMenu(false); menu.focus(); } });
@@ -102,7 +115,16 @@
 
   /* ---------- 權益：四個小組的分頁，照片切成長條換過去 ---------- */
   var tabs = $$('.tab'), coverFrame = $('.cover-frame'), cvs = $$('.cv'), coverCap = $('#cover-cap'), caps = $('#cover-caps');
-  var switching = null;
+  var switching = null, coverSeq = 0;
+  // 權益區快到畫面時，先把四組的照片都載好，切換時才不會停在上一張
+  if (cvs.length && 'IntersectionObserver' in window) {
+    var preIO = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      cvs.forEach(function (c) { var im = c.querySelector('img'); if (im && im.loading === 'lazy') im.loading = 'eager'; });
+      preIO.disconnect();
+    }, { rootMargin: '800px 0px' });
+    preIO.observe(coverFrame);
+  }
   function selectTab(t, focus) {
     if (t.getAttribute('aria-selected') === 'true') return;
     tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; });
@@ -113,9 +135,16 @@
     var key = t.dataset.cover, next = cvs.filter(function (c) { return c.dataset.key === key; })[0];
     var cp = caps.content.querySelector('[data-key="' + key + '"]'); if (cp) coverCap.innerHTML = cp.innerHTML;
     if (!next) return;
+    var my = ++coverSeq;
     var nimg = next.querySelector('img'); if (nimg.loading === 'lazy') nimg.loading = 'eager';
-    if (reduce || !coverFrame.animate) { cvs.forEach(function (c) { c.classList.toggle('on', c === next); }); return; }
-    if (switching) { switching.forEach(function (a) { a.finish(); }); }
+    var settle = function () { if (my === coverSeq) cvs.forEach(function (c) { c.classList.toggle('on', c === next); }); };
+    if (reduce || !coverFrame.animate) { settle(); return; }
+    if (switching) { switching.forEach(function (a) { a.finish(); }); switching = null; }
+    // 照片還沒載好就先直接換，不播動畫，免得畫面停在上一組的照片
+    if (!(nimg.complete && nimg.naturalWidth)) {
+      settle();
+      return;
+    }
     var N = innerWidth < 640 ? 4 : 6, wrap = document.createElement('div'); wrap.className = 'strips'; wrap.setAttribute('aria-hidden', 'true');
     var anims = [];
     for (var i = 0; i < N; i++) {
@@ -133,9 +162,8 @@
     coverFrame.appendChild(wrap);
     switching = anims;
     Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
-      cvs.forEach(function (c) { c.classList.toggle('on', c === next); });
-      wrap.remove(); switching = null;
-    }, function () { cvs.forEach(function (c) { c.classList.toggle('on', c === next); }); wrap.remove(); });
+      settle(); wrap.remove(); if (switching === anims) switching = null;
+    }, function () { settle(); wrap.remove(); if (switching === anims) switching = null; });
   }
   var ink = $('.tab-ink');
   function moveInk() { var t = tabs.filter(function (x) { return x.getAttribute('aria-selected') === 'true'; })[0]; if (!t || !ink) return; ink.style.width = t.offsetWidth + 'px'; ink.style.transform = 'translateX(' + t.offsetLeft + 'px)'; }
