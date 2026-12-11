@@ -564,3 +564,24 @@ img.ld { animation: none; }
   .cap span:first-child { flex-basis: 100%; }
   .cap span:nth-child(2)::before { content: none; }
 }
+
+/* ---------- 第三輪（2026-12-11 外部檢視後修正） ---------- */
+html { overflow-x: clip; }
+/* 手機選單：整片蓋住頁面、不透明，打開時頁面不能捲 */
+@media (max-width: 900px) {
+  html { scroll-padding-top: 128px; }
+  .nav { inset: 64px 0 0; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); box-shadow: none; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  html.menu-open, html.menu-open body { overflow: hidden; }
+}
+/* 章節粗線、目錄卡片：動畫縮短，避免看起來像沒畫完或變淡 */
+@media (prefers-reduced-motion: no-preference) {
+  .js .sh::before { transition-duration: .6s; }
+  .js .toc li { transition-duration: .45s, .55s; transition-delay: calc(var(--k) * 40ms); }
+}
+/* 結尾大字下面加深，白字比較清楚 */
+.closing::after { background: linear-gradient(to top, rgba(12, 14, 18, .8), rgba(12, 14, 18, .5) 32%, rgba(12, 14, 18, 0) 72%); }
+/* 放大照片：背景幾乎全黑 */
+.lb { background: rgba(10, 11, 14, .985); }
+/* 權益分組照片的說明：攝影者自己一行，不會出現開頭的分隔線 */
+.cover .cap span:last-child { flex-basis: 100%; }
+.cover .cap span:last-child::before { content: none; }

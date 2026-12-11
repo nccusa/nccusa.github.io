@@ -13,10 +13,11 @@
 
   /* ---------- 頁首：手機選單 ---------- */
   var top = $('#top'), menu = $('#menu'), nav = $('#nav');
-  function setMenu(open) { top.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); }
+  function setMenu(open) { top.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open); }
   menu.addEventListener('click', function () { setMenu(!top.classList.contains('open')); });
   nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && top.classList.contains('open')) { setMenu(false); menu.focus(); } });
+  window.addEventListener('resize', function () { if (top.classList.contains('open') && window.innerWidth > 900) setMenu(false); });
 
   /* ---------- 首屏輪播 ---------- */
   var slides = $$('.slide'), bars = $('#bars'), hcap = $('#hcap'), btn = $('#pause'), hero = $('.hero');
