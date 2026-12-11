@@ -21,6 +21,12 @@
   --white: #fff;
   --hero-bg: #1B1F26;
   /* 圖表與議題狀態的灰階，由深到淺 */
+  /* 幹部入口彩蛋（相機對焦鎖定） */
+  --af-dim: rgba(8, 10, 14, .58);
+  --af-dim-edge: rgba(8, 10, 14, .9);
+  --af-frame: #FFFFFF;
+  --af-lock: #3DDC84;
+  --af-label-bg: rgba(8, 10, 14, .78);
   --tone-1: #4B5260; --tone-2: #6A7280; --tone-3: #7D8593; --tone-4: #9AA1AC; --tone-5: #C6CBD2; --tone-6: #C9CDD3; --tone-7: #DCDFE3;
 }
 * { box-sizing: border-box; }
@@ -52,12 +58,8 @@ time, .num { font-family: var(--num); font-weight: 600; letter-spacing: .03em; }
 .brand svg { width: 30px; height: 30px; }
 .nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 .nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 13px; text-decoration: none; font-size: 15px; font-weight: 700; }
-.nav a:not(.login)::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--out); }
-.nav a:not(.login):hover::after, .nav a[aria-current]::after { transform: scaleX(1); }
-.nav .login { margin-left: 12px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1.5px solid currentColor; border-radius: 20px; transition: background-color .2s, color .2s; }
-.nav .login svg { width: 16px; height: 16px; }
-.nav .login:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.top:not(.solid):not(.open) .nav .login:hover { background: var(--white); color: var(--ink); border-color: var(--white); }
+.nav a::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--out); }
+.nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); }
 .menu { display: none; margin-left: auto; width: 44px; height: 44px; border: 0; background: none; padding: 0; cursor: pointer; position: relative; }
 .menu i { position: absolute; left: 11px; right: 11px; height: 2px; background: currentColor; transition: transform .3s var(--out); }
 .menu i:first-of-type { top: 17px; } .menu i:last-of-type { top: 25px; }
@@ -69,8 +71,7 @@ time, .num { font-family: var(--num); font-weight: 600; letter-spacing: .03em; }
   .nav { position: fixed; inset: 64px 0 auto; flex-direction: column; align-items: stretch; gap: 0; padding: 8px var(--pad) 24px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 24px rgba(20, 23, 28, .08); transform: translateY(-8px); opacity: 0; visibility: hidden; transition: opacity .25s, transform .3s var(--out), visibility 0s .3s; }
   .top.open .nav { transform: none; opacity: 1; visibility: visible; transition: opacity .25s, transform .3s var(--out); }
   .nav a { padding: 14px 0; font-size: 20px; border-bottom: 1px solid var(--rule); }
-  .nav a:not(.login)::after { display: none; }
-  .nav .login { margin: 18px 0 0; justify-content: center; height: 48px; font-size: 16px; border-radius: 24px; }
+  .nav a::after { display: none; }
 }
 
 /* ---------- 首屏 ---------- */
@@ -591,3 +592,29 @@ html { overflow-x: clip; }
 /* 權益分組照片的說明：攝影者自己一行，不會出現開頭的分隔線 */
 .cover .cap span:last-child { flex-basis: 100%; }
 .cover .cap span:last-child::before { content: none; }
+
+/* ---------- 幹部入口彩蛋：相機對焦鎖定（2026-12-11） ---------- */
+.af { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; pointer-events: none; }
+.af-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, var(--af-dim) 62%, var(--af-dim-edge) 100%); }
+.af-box { position: relative; width: min(56vw, 360px); aspect-ratio: 3 / 2; }
+.af-box i { position: absolute; width: 22%; height: 30%; border: 0 solid var(--af-frame); }
+.af-box i:nth-child(1) { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; }
+.af-box i:nth-child(2) { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; }
+.af-box i:nth-child(3) { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; }
+.af-box i:nth-child(4) { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; }
+.af-pt { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid var(--af-frame); border-radius: 50%; }
+.af-msg { position: absolute; left: 50%; top: calc(50% + min(19vw, 122px)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 6px; background: var(--af-label-bg); color: var(--af-frame); font-family: var(--num); font-weight: 600; font-size: 16px; letter-spacing: .08em; white-space: nowrap; visibility: hidden; }
+.af-msg b { width: 10px; height: 10px; border-radius: 50%; background: var(--af-lock); }
+.af.lock .af-box i { border-color: var(--af-lock); }
+.af.lock .af-pt { background: var(--af-lock); border-color: var(--af-lock); }
+.af.lock .af-msg { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .af-vig { animation: af-dim .18s var(--ease) both; }
+  .af-box { animation: af-hunt .4s var(--ease) both; }
+  .af.lock .af-box { animation: af-snap .16s var(--out) both; }
+  .af.lock .af-msg { animation: af-msg .2s var(--out) both; }
+}
+@keyframes af-dim { from { opacity: 0; } }
+@keyframes af-hunt { 0% { transform: scale(1.22); opacity: 0; } 35% { transform: scale(.94); opacity: 1; } 70% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes af-snap { 50% { transform: scale(.97); } }
+@keyframes af-msg { from { opacity: 0; transform: translate(-50%, 6px); } }

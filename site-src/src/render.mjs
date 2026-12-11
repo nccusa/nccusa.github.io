@@ -66,7 +66,6 @@ export function render(S, LIB, X, opt = {}) {
       <a class="brand" href="./" aria-label="${esc(S.site.shortName)}首頁">${LOGO}<span>${esc(S.site.shortName)}</span></a>
       <nav class="nav" id="nav" aria-label="主選單">
         ${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}
-        <a class="login" href="${esc(ADMIN)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 14c.6-2.8 2.7-4.3 5.2-4.3s4.6 1.5 5.2 4.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>幹部登入</a>
       </nav>
       <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav"><span class="sr">選單</span><i></i><i></i></button>
     </div>
@@ -263,13 +262,17 @@ export function render(S, LIB, X, opt = {}) {
   
   /* ---------- 照片長廊 ---------- */
   const PH = S.photos;
+  // 由新到舊排：先看照片自己的日期，沒有就用相簿日期；同一天的照片維持後台排的順序
+  const dateOf = id => String(P[id].date || (ALB[P[id].album] || {}).date || '');
+  const reelIds = PH.items.filter(id => usable(id)).map((id, i) => [id, i])
+    .sort((a, b) => dateOf(b[0]).localeCompare(dateOf(a[0])) || a[1] - b[1]).map(x => x[0]);
   const photos = `
   <section class="sec strip" id="photos" aria-labelledby="photos-h">
     <div class="wrap">
       <header class="sh"><h2 id="photos-h">${esc(PH.heading)}</h2><p class="sh-note">${esc(PH.lede)}</p></header>
     </div>
     <div class="reel" id="reel" tabindex="0" aria-label="照片長廊，可以左右捲動">
-      ${PH.items.filter(id => usable(id)).map(id => `<figure style="--r:${(dims(id)[0] / dims(id)[1]).toFixed(4)}">${zoom(id, { sizes: '(min-width: 980px) 40vw, 70vw' })}<figcaption>${esc((ALB[P[id].album] || {}).title || '')}</figcaption></figure>`).join('')}
+      ${reelIds.map(id => `<figure style="--r:${(dims(id)[0] / dims(id)[1]).toFixed(4)}">${zoom(id, { sizes: '(min-width: 980px) 40vw, 70vw' })}<figcaption>${esc((ALB[P[id].album] || {}).title || '')}</figcaption></figure>`).join('')}
     </div>
     <div class="wrap reel-ctl">
       <div class="reel-prog" aria-hidden="true"><i id="reel-prog"></i></div>
@@ -350,7 +353,7 @@ export function render(S, LIB, X, opt = {}) {
   <footer class="foot">
     <div class="wrap">
       <div class="f-org"><p class="f-name">${esc(S.site.name)}</p><p>${esc(S.site.enName)}</p><p>${esc(S.site.address)}</p></div>
-      <nav aria-label="網站地圖">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="${esc(S.site.instagram)}" target="_blank" rel="noopener">Instagram${ext}</a>${S.site.facebook ? `<a href="${esc(S.site.facebook)}" target="_blank" rel="noopener">Facebook${ext}</a>` : ''}${S.site.threads ? `<a href="${esc(S.site.threads)}" target="_blank" rel="noopener">Threads${ext}</a>` : ''}<a href="${esc(ADMIN)}">幹部登入</a></nav>
+      <nav aria-label="網站地圖">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="${esc(S.site.instagram)}" target="_blank" rel="noopener">Instagram${ext}</a>${S.site.facebook ? `<a href="${esc(S.site.facebook)}" target="_blank" rel="noopener">Facebook${ext}</a>` : ''}${S.site.threads ? `<a href="${esc(S.site.threads)}" target="_blank" rel="noopener">Threads${ext}</a>` : ''}<a href="${esc(ADMIN)}" data-admin-link>幹部登入</a></nav>
       <p class="f-mail">寫信給我們<br><a href="mailto:${esc(S.site.email)}">${esc(S.site.email)}</a></p>
       <p class="fine"><span>${esc(S.site.shortName)}　${esc(S.site.term)}</span><span>網站內容更新到 ${longDate(S.site.updated)}</span></p>
     </div>

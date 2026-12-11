@@ -394,4 +394,54 @@
     if (a) { var ev = a.closest('.ev'), z2 = ev && ev.querySelector('[data-open]'); var key = a.dataset.album, first = 0; if (z2) ALB[key].items.forEach(function (it, j) { if (it.id === z2.dataset.open) first = j; }); open(key, first, z2 || a); }
   });
 
+  /* ---------- 幹部入口彩蛋 ----------
+     桌機：依序按 ↑ ↓ ← →（只記錄最後四個按鍵，不攔截，方向鍵照樣能捲頁面；在輸入框裡不算）
+     手機：2 秒內連點左上角標誌 5 下（前 4 下照原本行為回到頁首，第 5 下才攔下來）
+     觸發後：暗角＋對焦框縮放約 0.4 秒 → 合焦鎖定約 0.4 秒 → 前往頁尾「幹部登入」的網址 */
+  (function () {
+    var adminA = $('[data-admin-link]');
+    if (!adminA) return;
+    var fired = false;
+    function fire() {
+      if (fired) return;
+      fired = true;
+      if (top.classList.contains('open')) setMenu(false);
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var af = document.createElement('div');
+      af.className = 'af';
+      af.setAttribute('role', 'status');
+      af.setAttribute('aria-live', 'assertive');
+      af.innerHTML = '<div class="af-vig"></div><div class="af-box"><i></i><i></i><i></i><i></i><span class="af-pt"></span></div><p class="af-msg"><b></b>AF LOCK｜切換至幹部後台</p>';
+      document.body.appendChild(af);
+      setTimeout(function () {
+        af.classList.add('lock');
+        setTimeout(function () { location.href = adminA.href; }, 400);
+      }, still ? 0 : 400);
+    }
+    var CODE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], keys = [];
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      keys.push(e.key);
+      if (keys.length > 4) keys.shift();
+      if (keys.length === 4 && keys.every(function (k, i) { return k === CODE[i]; })) { keys = []; fire(); }
+    });
+    var brand = $('.brand'), taps = [];
+    if (!brand) return;
+    brand.addEventListener('click', function (e) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      var now = Date.now();
+      taps = taps.filter(function (x) { return now - x < 2000; });
+      taps.push(now);
+      if (taps.length >= 5) { e.preventDefault(); taps = []; fire(); return; }
+      // 在首頁點標誌本來會重新載入同一頁；改成直接回到頁首（看起來一樣），連點才數得到
+      if (brand.href.split('#')[0] === location.href.split('#')[0]) {
+        e.preventDefault();
+        if (top.classList.contains('open')) setMenu(false);
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      }
+    });
+  })();
+
 })();

@@ -148,12 +148,12 @@ export const SECTIONS = [
     ]
   },
   {
-    key: 'photos', title: '照片長廊', where: '「這一年的照片」：可以左右拖的照片列',
+    key: 'photos', title: '照片長廊', where: '「近期概覽」：可以左右拖的照片列，由新到舊',
     anchor: '#photos',
     fields: [
       { k: 'heading', t: 'text', label: '標題', max: 12 },
       { k: 'lede', t: 'text', label: '右邊的小字', max: 40 },
-      { k: 'items', t: 'photos', label: '照片', help: '直的、橫的都可以，會照原本比例排。建議 15～30 張，不同活動穿插。' }
+      { k: 'items', t: 'photos', label: '照片', help: '直的、橫的都可以，會照原本比例排。網站上會自動由新到舊排（看照片或相簿的日期），同一天的照片照這裡的順序。建議 15～30 張。' }
     ]
   },
   {
