@@ -92,42 +92,26 @@
 
   // ---------- 微縮畫面（d 是即時資料；undefined＝讀取中，{err}＝讀不到） ----------
   const sk = (cls) => `<span class="sk ${cls || ''}"></span>`;
-  const QR = (() => {   // 裝飾用的 QR 樣子（固定圖樣，不是真的條碼）
-    const N = 21, on = [];
-    const finder = (x, y) => { for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if (i === 0 || i === 6 || j === 0 || j === 6 || (i > 1 && i < 5 && j > 1 && j < 5)) on.push([x + i, y + j]); };
-    finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
-    let seed = 7;
-    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
-      const inF = (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
-      seed = (seed * 9301 + 49297) % 233280;
-      if (!inF && seed / 233280 < 0.45) on.push([x, y]);
-    }
-    return on.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1"/>`).join('');
-  })();
-
   const MINI = {
     site(d) {
       const h = d && d.home;
       const hero = h && h.hero ? `<img src="${esc(h.hero)}" alt="" decoding="async">` : '';
       const copy = h && h.title ? `<b>${esc(h.title)}</b><span>${esc(h.lede)}</span>` : `${sk('sk-t sk-w')}${sk('sk-t')}`;
-      const reel = h && h.reel && h.reel.length
-        ? h.reel.map((r) => `<li>${r.src ? `<img src="${esc(r.src)}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<span>${esc(r.cap)}</span></li>`).join('')
+      // 近期概覽同一個活動常有好幾張，這裡每個活動只列一次
+      const seen = new Set();
+      const reel = h && h.reel ? h.reel.filter((r) => r.cap && !seen.has(r.cap) && seen.add(r.cap)).slice(0, 4) : [];
+      const list = reel.length
+        ? reel.map((r) => `<li>${r.src ? `<img src="${esc(r.src)}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<span>${esc(r.cap)}</span></li>`).join('')
         : [1, 2, 3].map(() => `<li>${sk('ph')}<span>${sk('sk-t')}</span></li>`).join('');
-      const drafts = d && d.drafts ? `<span class="m-web-drafts num">草稿 ${d.drafts}</span>` : '';
-      return `<div class="app m-web"><div class="m-web-bar"><i></i><i></i><i></i><span class="m-web-url">nccusa.tw</span>${drafts}</div>
-        <div class="m-web-body"><div class="m-web-hero">${hero}<div class="m-web-copy">${copy}</div></div><ul class="m-web-reel">${reel}</ul></div></div>`;
+      const drafts = d && d.drafts ? `<span class="m-web-drafts">草稿 <b class="num">${d.drafts}</b> 段</span>` : '';
+      return `<div class="m-web"><div class="m-web-hero">${hero}${drafts}<div class="m-web-copy">${copy}</div></div><ul class="m-web-reel">${list}</ul></div>`;
     },
     'scarf-scan'(d) {
       const ok = d && !d.err;
       const stat = (v, label, cls) => `<div class="m-scan-stat ${cls || ''}">${ok ? `<b class="num">${v}</b>` : d ? '<b class="m-dash">—</b>' : sk('sk-n')}<span>${label}</span></div>`;
       return `<div class="m-scan">
-        <div class="m-scan-cam"><div class="m-scan-frame"><i></i><i></i><i></i><i></i>
-          <svg viewBox="0 0 62 34" fill="currentColor"><g transform="translate(1 6) scale(1.05)">${QR}</g>
-            <g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="30" y="7" width="30" height="20" rx="2.5"/><rect x="33.5" y="11" width="8" height="10" rx="1"/></g>
-            <g fill="currentColor"><rect x="44" y="12" width="12" height="2" rx="1"/><rect x="44" y="16" width="9" height="2" rx="1"/><rect x="44" y="20" width="11" height="2" rx="1"/></g></svg>
-        </div><div class="m-scan-sweep"></div><span class="m-scan-pill">條碼槍也可以直接掃</span></div>
-        <div class="m-scan-side">${stat(ok && d.picked, '已領', '')}${stat(ok && d.wait, '待領', 'go')}</div>
-        ${ok && d.test ? '<span class="m-tag">測試模式</span>' : ''}</div>`;
+        <div class="m-scan-cam"><i></i><i></i><i></i><i></i><p>${ok && d.test ? '<span class="m-tag">測試模式</span>' : ''}<b>開啟相機</b><span>支援條碼槍</span></p></div>
+        <div class="m-scan-side">${stat(ok && d.picked, '已領', '')}${stat(ok && d.wait, '待領', 'go')}</div></div>`;
     },
     scarf(d) {
       const ok = d && !d.err;
@@ -138,7 +122,7 @@
       else if (!d.rows.length) body = '<span class="full">還沒有訂單</span>';
       else body = d.rows.map((r) => `<span class="mono">${esc(r.no)}</span><span>${r.members ? '會員價 ' : ''}${esc(r.qty)} 條・${r.delivery === 'ship' ? '7-11 寄送' : '自取'}</span><span class="r num">${money(r.total)}</span><span><i class="pill ${PILL[r.status] || ''}">${esc(r.label)}</i></span>`).join('');
       const kpi = ok ? `<span class="m-kpi">待對帳 <b class="num">${d.recon}</b></span>` : d ? '' : `<span class="m-kpi">待對帳 ${sk('sk-n sk-s')}</span>`;
-      return `<div class="app m-gs"><div class="m-gs-bar"><span class="m-gs-brand"><span class="mark"></span>畢業領巾預購・後台</span>${ok && d.test ? '<span class="m-tag">測試模式</span>' : ''}${kpi}</div>
+      return `<div class="app m-gs"><div class="m-gs-bar"><span class="m-gs-brand"><span class="mark"></span><span>畢業領巾預購・後台</span></span>${ok && d.test ? '<span class="m-tag">測試模式</span>' : ''}${kpi}</div>
         <div class="m-tbl"><span class="th">單號</span><span class="th">方案／取貨</span><span class="th r">金額</span><span class="th">狀態</span>${body}</div></div>`;
     },
     'rb-admin'(d) {
@@ -164,21 +148,23 @@
       return `<div class="app m-me"><div class="m-me-head"><b>我的報帳</b>${head}</div><div class="m-rows">${rows}</div></div>`;
     },
     council() {
-      const grp = (t) => `<div class="m-cd-grp"><b>${t}</b><i></i><i></i></div>`;
-      const row = (t) => `<span>${t}</span><span><i></i><i></i></span>`;
-      return `<div class="m-cd"><div class="m-cd-side"><div class="m-cd-chips"><span class="c-a">提案單</span><span class="c-b">咨文</span><span class="c-c">工作報告</span><span class="c-d">人事案</span></div>${grp('基本資料')}${grp('案由')}${grp('說明')}</div>
-        <div class="m-cd-paper"><b>國立政治大學學生會</b><b>提案單</b><div class="m-cd-tbl">${row('提案人')}${row('案由')}${row('說明')}${row('辦法')}</div></div></div>`;
+      // 文字都取自議會文件產生器自己的「一般提案」範例
+      const fld = (k, v) => `<div class="m-cd-fld"><b>${k}</b><span>${v}</span></div>`;
+      const sec = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+      return `<div class="m-cd"><div class="m-cd-side"><div class="m-cd-chips"><span class="c-general">一般提案</span><span class="c-personnel">人事提案</span><span class="c-amend">修正法規</span><span class="c-letter">咨文</span><span class="c-report">工作報告</span></div>
+        ${fld('樣板', '預算解凍')}${fld('提案人職稱', '學生會會長')}${fld('提案主旨', '提請解凍本會市集籌辦經費。')}</div>
+        <div class="m-cd-paper"><b>國立政治大學學生會</b><b>學生議會提案單<span>（一般提案）</span></b><dl>${sec('提案主旨', '提請解凍本會第1類第8款第2科之市集籌辦經費。')}${sec('提案人', '學生會會長 ○○○')}${sec('連署人', '單位提案免連署。')}${sec('提案緣由及說明', '一、今本會附上更新之報價單，懇請委員會解凍。')}</dl></div></div>`;
     },
-    cinema() {
-      return `<div class="m-cin"><div class="m-cin-screen"></div><div class="m-cin-seats">${'<i></i>'.repeat(18)}</div>
-        <p><b>聖誕露天電影院</b><span>管理後台</span></p><span class="m-cin-tag">獨立帳號，另開登入 ↗</span></div>`;
+    cinema(d) {
+      const photo = d && d.photo ? `<img src="${esc(d.photo)}" alt="" loading="lazy" decoding="async">` : '';
+      return `<div class="m-cin">${photo}<p><b>聖誕露天電影院</b><span>管理後台</span></p><span class="m-cin-tag">獨立帳號，另開登入 ↗</span></div>`;
     },
   };
 
   // 每扇窗底下那一行字
   function statusOf(id, d) {
     const s = SYS[id];
-    if (!LOAD[id]) return { text: s.blurb };
+    if (!LOAD[id] || id === 'cinema') return { text: s.blurb };
     if (d === undefined) return { text: '讀取中…' };
     if (d.err) return { text: '暫時讀不到即時資料', bad: true };
     switch (id) {
@@ -198,6 +184,16 @@
     }
   }
 
+  // 窗格底部只補窗裡看不到的事（幾個字）；完整的一句話在 statusOf，給螢幕閱讀器
+  function noteOf(id, d) {
+    if (id === 'cinema') return { text: '' };   // 「獨立帳號，另開登入」窗裡已經寫了
+    if (!LOAD[id] || d === undefined) return { text: '' };
+    if (d.err) return { text: '讀不到即時資料', bad: true };
+    if (id === 'site' && d.lastPub) return { text: `上次發布 ${md(d.lastPub.at)}` };
+    if (id === 'scarf' && d.bank) return { text: `${d.bank} 筆款項待確認` };
+    return { text: '' };
+  }
+
   // ---------- 即時摘要 ----------
   async function rpcData(fn, args) {
     const { data, error } = await sb.rpc(fn, args);
@@ -215,6 +211,7 @@
     return data || [];
   }
   let ovPromise = null;   // 兩扇領巾窗共用一次 gs_admin_overview
+  let homePromise = null; // 官網、電影院兩扇窗共用一次首頁
   const overview = () => ovPromise || (ovPromise = rpcData('gs_admin_overview'));
   const ordersOf = (ov, st) => (ov && ov.by_status && ov.by_status[st] && ov.by_status[st].orders) || 0;
 
@@ -245,13 +242,21 @@
       hero: pick($('.hero .slide img', doc), 640),
       title: h1 ? (h1.getAttribute('aria-label') || h1.textContent || '').trim() : '',
       lede: lede ? lede.textContent.trim() : '',
-      reel: $$('#reel figure', doc).slice(0, 4).map((f) => ({ src: pick($('img', f), 320), cap: ($('figcaption', f) || {}).textContent || '' })),
+      reel: $$('#reel figure', doc).map((f) => ({ src: pick($('img', f), 320), big: pick($('img', f), 640), cap: (($('figcaption', f) || {}).textContent || '').trim() })),
     };
   }
 
+  const homeOnce = () => homePromise || (homePromise = fetchHome());
+
   const LOAD = {
+    // 電影院沒有接資料庫，只借官網近期概覽裡的電影院實拍照當底圖；找不到就只有墨綠底
+    async cinema() {
+      const h = await homeOnce();
+      const r = ((h && h.reel) || []).find((x) => /電影院/.test(x.cap) && x.big);
+      return { photo: r ? r.big : '' };
+    },
     async site() {
-      const [home, mine] = await Promise.allSettled([fetchHome(), rpcData('site_me')]);
+      const [home, mine] = await Promise.allSettled([homeOnce(), rpcData('site_me')]);
       const out = { home: home.status === 'fulfilled' ? home.value : null, drafts: null, lastPub: null };
       if (mine.status === 'fulfilled' && mine.value && mine.value.can_edit) {
         const docs = await rpcData('site_load');
@@ -305,15 +310,18 @@
     if (!li) return;
     $('.mini', li).innerHTML = MINI[id](DATA[id]);
     const st = statusOf(id, DATA[id]);
-    const p = $('.win-status', li);
-    p.textContent = st.text;
-    p.classList.toggle('bad', !!st.bad);
+    $('.win-status', li).textContent = st.text;
+    const n = noteOf(id, DATA[id]);
+    const note = $('.win-note', li);
+    note.textContent = n.text;
+    note.classList.toggle('bad', !!n.bad);
   }
 
   async function refreshData() {
     const seq = ++loadSeq;
     lastLoad = Date.now();
     ovPromise = null;
+    homePromise = null;
     const ids = visibleIds().filter((id) => LOAD[id]);
     await Promise.all(ids.map((id) => LOAD[id]()
       .then((d) => { if (seq === loadSeq) DATA[id] = d; })
@@ -369,7 +377,8 @@
     return `<li class="win${s.look ? ' ' + s.look : ''}" data-id="${s.id}">
       <div class="win-view"><div class="mini" aria-hidden="true"></div>${s.act ? `<a class="win-act" href="${s.act.href}">${s.act.html}</a>` : ''}</div>
       <div class="win-foot"><h2 class="win-name"><a class="win-link" href="${s.href}"${ext} aria-describedby="st-${s.id}">${esc(s.name)}${s.external ? '<span class="sr">（另開分頁）</span>' : ''}</a></h2>
-        <p class="win-status" id="st-${s.id}"></p></div>
+        <span class="win-note" aria-hidden="true"></span><span class="win-arrow" aria-hidden="true">${s.external ? '↗' : '→'}</span>
+        <p class="win-status sr" id="st-${s.id}"></p></div>
       <div class="win-tools" role="group" aria-label="${esc(s.name)}的位置和寬度">
         <span class="tb-group"><button class="tb" type="button" data-move="-1" aria-label="把${esc(s.name)}往前移">↑</button><button class="tb" type="button" data-move="1" aria-label="把${esc(s.name)}往後移">↓</button></span>
         <span class="tb-group tb-width" role="group" aria-label="${esc(s.name)}的寬度">${Object.entries(WIDTHS).map(([k, t]) => `<button class="tb" type="button" data-w="${k}" aria-pressed="false">${t}<span class="sr">（${WIDTH_SR[k]}）</span></button>`).join('')}</span>
