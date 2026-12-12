@@ -114,7 +114,7 @@
         ? h.reel.map((r) => `<li>${r.src ? `<img src="${esc(r.src)}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<span>${esc(r.cap)}</span></li>`).join('')
         : [1, 2, 3].map(() => `<li>${sk('ph')}<span>${sk('sk-t')}</span></li>`).join('');
       const drafts = d && d.drafts ? `<span class="m-web-drafts num">草稿 ${d.drafts}</span>` : '';
-      return `<div class="m-web"><div class="m-web-bar"><i></i><i></i><i></i><span class="m-web-url">nccusa.tw</span>${drafts}</div>
+      return `<div class="app m-web"><div class="m-web-bar"><i></i><i></i><i></i><span class="m-web-url">nccusa.tw</span>${drafts}</div>
         <div class="m-web-body"><div class="m-web-hero">${hero}<div class="m-web-copy">${copy}</div></div><ul class="m-web-reel">${reel}</ul></div></div>`;
     },
     'scarf-scan'(d) {
@@ -138,7 +138,7 @@
       else if (!d.rows.length) body = '<span class="full">還沒有訂單</span>';
       else body = d.rows.map((r) => `<span class="mono">${esc(r.no)}</span><span>${r.members ? '會員價 ' : ''}${esc(r.qty)} 條・${r.delivery === 'ship' ? '7-11 寄送' : '自取'}</span><span class="r num">${money(r.total)}</span><span><i class="pill ${PILL[r.status] || ''}">${esc(r.label)}</i></span>`).join('');
       const kpi = ok ? `<span class="m-kpi">待對帳 <b class="num">${d.recon}</b></span>` : d ? '' : `<span class="m-kpi">待對帳 ${sk('sk-n sk-s')}</span>`;
-      return `<div class="m-gs"><div class="m-gs-bar"><span class="m-gs-brand"><span class="mark"></span>畢業領巾預購・後台</span>${ok && d.test ? '<span class="m-tag">測試模式</span>' : ''}${kpi}</div>
+      return `<div class="app m-gs"><div class="m-gs-bar"><span class="m-gs-brand"><span class="mark"></span>畢業領巾預購・後台</span>${ok && d.test ? '<span class="m-tag">測試模式</span>' : ''}${kpi}</div>
         <div class="m-tbl"><span class="th">單號</span><span class="th">方案／取貨</span><span class="th r">金額</span><span class="th">狀態</span>${body}</div></div>`;
     },
     'rb-admin'(d) {
@@ -150,7 +150,7 @@
       else if (!ok) rows = '<div class="m-row"><span class="mt-empty">讀不到報帳資料</span></div>';
       else if (!d.rows.length) rows = '<div class="m-row"><span class="mt-empty">目前沒有待審核的報帳</span></div>';
       else rows = d.rows.map((r) => `<div class="m-row"><span class="dept">${esc(r.department || '—')}</span><span>${esc(itemOf(r.account_name))}</span><span class="amt num">${money(r.amount)}</span></div>`).join('');
-      return `<div class="m-rb"><div class="m-rb-head"><b>報帳總表</b><span class="m-seg">${seg}</span></div><div class="m-rows">${rows}</div></div>`;
+      return `<div class="app m-rb"><div class="m-rb-head"><b>報帳總表</b><span class="m-seg">${seg}</span></div><div class="m-rows">${rows}</div></div>`;
     },
     rb(d) {
       const ok = d && !d.err;
@@ -161,7 +161,7 @@
       else if (!ok) rows = '<div class="m-row"><span class="mt-empty">讀不到報帳紀錄</span></div>';
       else if (!d.rows.length) rows = '<div class="m-row"><span class="mt-empty">還沒有報帳紀錄</span></div>';
       else rows = d.rows.map((r) => { const s = ST[r.status] || [r.status, '']; return `<div class="m-row"><span>${esc(itemOf(r.account_name))}<small class="num">報帳日 ${md(r.reimbursement_date)}・${money(r.amount)}</small></span><span><i class="pill ${s[1]}">${esc(s[0])}</i></span></div>`; }).join('');
-      return `<div class="m-me"><div class="m-me-head"><b>我的報帳</b>${head}</div><div class="m-rows">${rows}</div></div>`;
+      return `<div class="app m-me"><div class="m-me-head"><b>我的報帳</b>${head}</div><div class="m-rows">${rows}</div></div>`;
     },
     council() {
       const grp = (t) => `<div class="m-cd-grp"><b>${t}</b><i></i><i></i></div>`;
