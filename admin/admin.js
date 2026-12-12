@@ -1,10 +1,13 @@
-// 政大學生會 幹部入口（nccusa.tw/admin）簡單版，2026-12-10
-// 用途：登入一次，看到自己能用的各系統入口。這頁本身不存任何資料。
+// 政大學生會 幹部入口（nccusa.tw/admin）系統櫥窗版，2026-12-12
+// 用途：登入一次，看到自己能用的各系統；每扇「櫥窗」是那個系統的縮小樣子加上即時摘要，點進去就是那個系統。
 // 登入和報帳系統、畢業領巾後台共用同一份登入狀態（同一個 Supabase 專案、同一個存放位置），
 // 從這裡點進去不用再登入；在這裡登出，三邊一起登出。
-// 權限沿用各系統原本的設定：
-//   報帳系統：rb_profiles 自己那一列（資料庫權限只讓本人讀自己的）
-//   領巾後台：gs_admin_whoami()（回傳自己在領巾後台的角色）
+// 權限沿用各系統原本的設定（沒有權限的系統不出現；讀不到的數字就不顯示，絕不填假數字）：
+//   報帳系統：rb_profiles 自己那一列；報帳紀錄照 rb_records 的資料庫權限（本人看自己的、財會看全部）
+//   領巾後台：gs_admin_whoami()、gs_admin_overview()、gs_admin_list_orders()（領巾後台原本就在用的）
+//   官網內容：site_me()、site_load()（官網後台原本就在用的）；首頁照片直接讀現在線上的首頁
+// 櫥窗的排法存在登入帳號的 user_metadata（Supabase 帳號本來就有的欄位，不改資料庫結構），
+// 這台電腦另外留一份備份；兩邊都有時用比較新的那份。
 // 加人、停用帳號、換屆，還是在報帳系統「人員與權限」處理。
 (function () {
   'use strict';
@@ -21,16 +24,32 @@
   const IDLE_LIMIT_MS = 30 * 60 * 1000;
   const FINANCE_ROLES = ['admin', 'finance', 'accountant'];
   const CONTACT = 'nccusa.info@gmail.com';
+  const LAYOUT_META = 'nccusa_admin_layout';         // 存在帳號 user_metadata 裡的鍵
+  const LAYOUT_LOCAL = 'nccusa-admin-layout:';       // 這台電腦的備份（後面接帳號 id）
+  const REFRESH_MS = 60 * 1000;                      // 回到這個分頁時，超過一分鐘就重抓即時摘要
 
-  const $ = (s) => document.querySelector(s);
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => '$' + Number(n || 0).toLocaleString('zh-TW');
+  const md = (s) => {   // 2026-12-11 或時間字串 → 12/11（台北時間）
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+    const d = new Date(s);
+    if (isNaN(d)) return '';
+    const t = new Date(d.getTime() + 8 * 3600 * 1000);
+    return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`;
+  };
+  const hm = (d) => d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Taipei' });
+  const itemOf = (acct) => { const s = String(acct || ''); const i = s.indexOf('｜'); return i >= 0 ? s.slice(i + 1) : s; };
 
   // 「公用電腦」登入時，登入狀態只存在這個分頁（關掉瀏覽器就登出）；和報帳系統同一套規則
+  const isPublic = () => { try { return sessionStorage.getItem(PUBLIC_FLAG) === '1'; } catch (_) { return false; } };
   const authStorage = {
     getItem(k) { try { return sessionStorage.getItem(k) ?? localStorage.getItem(k); } catch (_) { return null; } },
     setItem(k, v) {
       try {
-        if (sessionStorage.getItem(PUBLIC_FLAG) === '1') { sessionStorage.setItem(k, v); localStorage.removeItem(k); }
+        if (isPublic()) { sessionStorage.setItem(k, v); localStorage.removeItem(k); }
         else localStorage.setItem(k, v);
       } catch (_) { /* 瀏覽器不給存就算了 */ }
     },
@@ -47,51 +66,490 @@
   let lastActive = Date.now();
   let me = null;   // { session, profile, scarfRole }
 
-  // ---------- 各系統入口 ----------
-  // show(me) 決定這個人看不看得到；href 都是同一個網域底下的路徑
+  // ---------- 各系統 ----------
+  // show(me) 決定這個人看不看得到；w 是預設寬度（s＝三分之一、m＝一半、l＝三分之二）
+  const active = (m) => !!(m.profile && m.profile.status === 'active');
   const SYSTEMS = [
-    { id: 'rb', name: '報帳系統', desc: '登記報帳、查看自己的報帳紀錄', href: '/reimbursement/', icon: 'receipt',
-      show: (m) => m.profile && m.profile.status === 'active' },
-    { id: 'rb-admin', name: '財務後台', desc: '審核、核銷、預算、人員與權限', href: '/reimbursement/#/admin', icon: 'ledger',
-      show: (m) => m.profile && m.profile.status === 'active' && FINANCE_ROLES.includes(m.profile.role) },
-    { id: 'scarf', name: '畢業領巾預購後台', desc: '訂單、對帳、寄送、領取', href: '/scarf/preorder/admin/', icon: 'scarf',
+    { id: 'site', name: '官網內容', href: '/admin/site/', w: 'l', blurb: '改官網上的文字和照片，正副會發布',
+      show: (m) => active(m) && m.profile.department !== '學生議會' },
+    { id: 'scarf-scan', name: '領巾領取掃描', href: '/scarf/preorder/admin/scan.html', w: 's', look: 'dark', blurb: '現場掃 QR code 或學生證核對領取',
       show: (m) => !!m.scarfRole },
-    { id: 'scarf-scan', name: '領巾領取掃描', desc: '現場掃 QR code 核對領取', href: '/scarf/preorder/admin/scan.html', icon: 'scan',
+    { id: 'scarf', name: '畢業領巾預購後台', href: '/scarf/preorder/admin/', w: 'm', blurb: '訂單、對帳、寄送、領取',
       show: (m) => !!m.scarfRole },
-    { id: 'site', name: '官網內容', desc: '改官網上的文字和照片，正副會發布', href: '/admin/site/', icon: 'site',
-      show: (m) => m.profile && m.profile.status === 'active' && m.profile.department !== '學生議會' },
-    { id: 'council', name: '議會文件產生器', desc: '提案單、咨文、工作報告', href: '/council-docs/', icon: 'doc',
-      show: (m) => m.profile && m.profile.status === 'active' },
+    { id: 'rb-admin', name: '財務後台', href: '/reimbursement/#/admin', w: 'm', blurb: '審核、撥款、預算、人員與權限',
+      show: (m) => active(m) && FINANCE_ROLES.includes(m.profile.role) },
+    { id: 'rb', name: '報帳系統', href: '/reimbursement/', w: 's', blurb: '登記報帳、查自己的報帳進度',
+      act: { href: '/reimbursement/#/new', html: '＋登記<span class="sr">報帳</span>' },
+      show: active },
+    { id: 'council', name: '議會文件產生器', href: '/council-docs/', w: 's', blurb: '提案單、咨文、工作報告',
+      show: active },
+    { id: 'cinema', name: '聖誕露天電影院後台', href: '/xmas-cinema-2026/admin.html', w: 's', look: 'cinema', external: true,
+      blurb: '帳號和這裡分開，另開分頁登入', show: active },
   ];
-  const OTHERS = [
-    { name: '聖誕露天電影院後台', desc: '帳號另外管理，要另外登入', href: '/xmas-cinema-2026/admin.html' },
-  ];
+  const SYS = Object.fromEntries(SYSTEMS.map((s) => [s.id, s]));
+  const WIDTHS = { s: '小', m: '中', l: '寬' };
+  const WIDTH_SR = { s: '三分之一', m: '一半', l: '三分之二' };
 
-  const ICONS = {
-    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-    ledger: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/><path d="M15.5 15.5l1.5 1.5 3-3"/>',
-    scarf: '<path d="M7 3c0 6 3 8 5 8s5-2 5-8"/><path d="M9.5 10.5L7 21l3-1 2 1.5L13.5 11"/><path d="M14.5 10.5L17 21l-3-1"/>',
-    scan: '<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M7 12h10"/>',
-    doc: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-    site: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="9" cy="14.5" r="2"/><path d="M13 13h5M13 16h3"/>',
+  // ---------- 微縮畫面（d 是即時資料；undefined＝讀取中，{err}＝讀不到） ----------
+  const sk = (cls) => `<span class="sk ${cls || ''}"></span>`;
+  const QR = (() => {   // 裝飾用的 QR 樣子（固定圖樣，不是真的條碼）
+    const N = 21, on = [];
+    const finder = (x, y) => { for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if (i === 0 || i === 6 || j === 0 || j === 6 || (i > 1 && i < 5 && j > 1 && j < 5)) on.push([x + i, y + j]); };
+    finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
+    let seed = 7;
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      const inF = (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+      seed = (seed * 9301 + 49297) % 233280;
+      if (!inF && seed / 233280 < 0.45) on.push([x, y]);
+    }
+    return on.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1"/>`).join('');
+  })();
+
+  const MINI = {
+    site(d) {
+      const h = d && d.home;
+      const hero = h && h.hero ? `<img src="${esc(h.hero)}" alt="" decoding="async">` : '';
+      const copy = h && h.title ? `<b>${esc(h.title)}</b><span>${esc(h.lede)}</span>` : `${sk('sk-t sk-w')}${sk('sk-t')}`;
+      const reel = h && h.reel && h.reel.length
+        ? h.reel.map((r) => `<li>${r.src ? `<img src="${esc(r.src)}" alt="" loading="lazy" decoding="async">` : '<span class="ph"></span>'}<span>${esc(r.cap)}</span></li>`).join('')
+        : [1, 2, 3].map(() => `<li>${sk('ph')}<span>${sk('sk-t')}</span></li>`).join('');
+      const drafts = d && d.drafts ? `<span class="m-web-drafts num">草稿 ${d.drafts}</span>` : '';
+      return `<div class="m-web"><div class="m-web-bar"><i></i><i></i><i></i><span class="m-web-url">nccusa.tw</span>${drafts}</div>
+        <div class="m-web-body"><div class="m-web-hero">${hero}<div class="m-web-copy">${copy}</div></div><ul class="m-web-reel">${reel}</ul></div></div>`;
+    },
+    'scarf-scan'(d) {
+      const ok = d && !d.err;
+      const stat = (v, label, cls) => `<div class="m-scan-stat ${cls || ''}">${ok ? `<b class="num">${v}</b>` : d ? '<b class="m-dash">—</b>' : sk('sk-n')}<span>${label}</span></div>`;
+      return `<div class="m-scan">
+        <div class="m-scan-cam"><div class="m-scan-frame"><i></i><i></i><i></i><i></i>
+          <svg viewBox="0 0 62 34" fill="currentColor"><g transform="translate(1 6) scale(1.05)">${QR}</g>
+            <g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="30" y="7" width="30" height="20" rx="2.5"/><rect x="33.5" y="11" width="8" height="10" rx="1"/></g>
+            <g fill="currentColor"><rect x="44" y="12" width="12" height="2" rx="1"/><rect x="44" y="16" width="9" height="2" rx="1"/><rect x="44" y="20" width="11" height="2" rx="1"/></g></svg>
+        </div><div class="m-scan-sweep"></div><span class="m-scan-pill">條碼槍也可以直接掃</span></div>
+        <div class="m-scan-side">${stat(ok && d.picked, '已領', '')}${stat(ok && d.wait, '待領', 'go')}</div>
+        ${ok && d.test ? '<span class="m-tag">測試模式</span>' : ''}</div>`;
+    },
+    scarf(d) {
+      const ok = d && !d.err;
+      const PILL = { paid: 'ok', picked_up: 'info', shipped: 'info', pending: 'wait', reported: 'wait', returned: 'bad', cancelled: 'bad', refunded: 'bad' };
+      let body;
+      if (!d) body = [1, 2].map(() => `<span>${sk('sk-t')}</span><span>${sk('sk-t')}</span><span>${sk('sk-t')}</span><span>${sk('sk-t')}</span>`).join('');
+      else if (!ok) body = '<span class="full">讀不到訂單</span>';
+      else if (!d.rows.length) body = '<span class="full">還沒有訂單</span>';
+      else body = d.rows.map((r) => `<span class="mono">${esc(r.no)}</span><span>${r.members ? '會員價 ' : ''}${esc(r.qty)} 條・${r.delivery === 'ship' ? '7-11 寄送' : '自取'}</span><span class="r num">${money(r.total)}</span><span><i class="pill ${PILL[r.status] || ''}">${esc(r.label)}</i></span>`).join('');
+      const kpi = ok ? `<span class="m-kpi">待對帳 <b class="num">${d.recon}</b></span>` : d ? '' : `<span class="m-kpi">待對帳 ${sk('sk-n sk-s')}</span>`;
+      return `<div class="m-gs"><div class="m-gs-bar"><span class="m-gs-brand"><span class="mark"></span>畢業領巾預購・後台</span>${ok && d.test ? '<span class="m-tag">測試模式</span>' : ''}${kpi}</div>
+        <div class="m-tbl"><span class="th">單號</span><span class="th">方案／取貨</span><span class="th r">金額</span><span class="th">狀態</span>${body}</div></div>`;
+    },
+    'rb-admin'(d) {
+      const ok = d && !d.err;
+      const seg = ok ? `<span class="on">待審核 <b class="num">${d.wait}</b></span><span>待撥款 <b class="num">${d.pay}</b></span>`
+        : d ? '' : `<span class="on">待審核 ${sk('sk-n sk-s')}</span><span>待撥款 ${sk('sk-n sk-s')}</span>`;
+      let rows;
+      if (!d) rows = [1, 2].map(() => `<div class="m-row"><span>${sk('sk-t')}</span><span>${sk('sk-t')}</span><span>${sk('sk-t')}</span></div>`).join('');
+      else if (!ok) rows = '<div class="m-row"><span class="mt-empty">讀不到報帳資料</span></div>';
+      else if (!d.rows.length) rows = '<div class="m-row"><span class="mt-empty">目前沒有待審核的報帳</span></div>';
+      else rows = d.rows.map((r) => `<div class="m-row"><span class="dept">${esc(r.department || '—')}</span><span>${esc(itemOf(r.account_name))}</span><span class="amt num">${money(r.amount)}</span></div>`).join('');
+      return `<div class="m-rb"><div class="m-rb-head"><b>報帳總表</b><span class="m-seg">${seg}</span></div><div class="m-rows">${rows}</div></div>`;
+    },
+    rb(d) {
+      const ok = d && !d.err;
+      const ST = { submitted: ['待審核', 'wait'], approved: ['待撥款', 'info'], returned: ['退件待修改', 'bad'], done: ['已完成', 'ok'] };
+      const head = ok ? `<span>進行中 <b class="num">${d.active}</b> 筆</span>` : d ? '' : `<span>${sk('sk-t sk-w')}</span>`;
+      let rows;
+      if (!d) rows = [1, 2].map(() => `<div class="m-row"><span>${sk('sk-t')}</span><span>${sk('sk-t')}</span></div>`).join('');
+      else if (!ok) rows = '<div class="m-row"><span class="mt-empty">讀不到報帳紀錄</span></div>';
+      else if (!d.rows.length) rows = '<div class="m-row"><span class="mt-empty">還沒有報帳紀錄</span></div>';
+      else rows = d.rows.map((r) => { const s = ST[r.status] || [r.status, '']; return `<div class="m-row"><span>${esc(itemOf(r.account_name))}<small class="num">報帳日 ${md(r.reimbursement_date)}・${money(r.amount)}</small></span><span><i class="pill ${s[1]}">${esc(s[0])}</i></span></div>`; }).join('');
+      return `<div class="m-me"><div class="m-me-head"><b>我的報帳</b>${head}</div><div class="m-rows">${rows}</div></div>`;
+    },
+    council() {
+      const grp = (t) => `<div class="m-cd-grp"><b>${t}</b><i></i><i></i></div>`;
+      const row = (t) => `<span>${t}</span><span><i></i><i></i></span>`;
+      return `<div class="m-cd"><div class="m-cd-side"><div class="m-cd-chips"><span class="c-a">提案單</span><span class="c-b">咨文</span><span class="c-c">工作報告</span><span class="c-d">人事案</span></div>${grp('基本資料')}${grp('案由')}${grp('說明')}</div>
+        <div class="m-cd-paper"><b>國立政治大學學生會</b><b>提案單</b><div class="m-cd-tbl">${row('提案人')}${row('案由')}${row('說明')}${row('辦法')}</div></div></div>`;
+    },
+    cinema() {
+      return `<div class="m-cin"><div class="m-cin-screen"></div><div class="m-cin-seats">${'<i></i>'.repeat(18)}</div>
+        <p><b>聖誕露天電影院</b><span>管理後台</span></p><span class="m-cin-tag">獨立帳號，另開登入 ↗</span></div>`;
+    },
   };
-  const icon = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ''}</svg>`;
+
+  // 每扇窗底下那一行字
+  function statusOf(id, d) {
+    const s = SYS[id];
+    if (!LOAD[id]) return { text: s.blurb };
+    if (d === undefined) return { text: '讀取中…' };
+    if (d.err) return { text: '暫時讀不到即時資料', bad: true };
+    switch (id) {
+      case 'site': {
+        if (d.drafts == null) return { text: s.blurb };
+        const last = d.lastPub ? `，上次發布 ${md(d.lastPub.at)}` : '';
+        return { text: (d.drafts ? `有 ${d.drafts} 段草稿還沒發布` : '草稿和網站一樣') + last };
+      }
+      case 'scarf-scan': return { text: `已領 ${d.picked} 筆，還有 ${d.wait} 筆待領${d.test ? '（測試模式）' : ''}` };
+      case 'scarf': {
+        const a = d.recon ? `${d.recon} 筆已回報轉帳、待對帳` : '沒有待對帳的訂單';
+        return { text: a + (d.bank ? `，${d.bank} 筆款項待確認` : '') + (d.test ? '（測試模式）' : '') };
+      }
+      case 'rb-admin': return { text: `${d.wait} 筆待審核，${d.pay} 筆待撥款` };
+      case 'rb': return { text: d.active ? `你有 ${d.active} 筆報帳進行中` : '目前沒有進行中的報帳' };
+      default: return { text: s.blurb };
+    }
+  }
+
+  // ---------- 即時摘要 ----------
+  async function rpcData(fn, args) {
+    const { data, error } = await sb.rpc(fn, args);
+    if (error) throw error;
+    return data;
+  }
+  async function countOf(q) {
+    const { count, error } = await q;
+    if (error) throw error;
+    return count || 0;
+  }
+  async function rowsOf(q) {
+    const { data, error } = await q;
+    if (error) throw error;
+    return data || [];
+  }
+  let ovPromise = null;   // 兩扇領巾窗共用一次 gs_admin_overview
+  const overview = () => ovPromise || (ovPromise = rpcData('gs_admin_overview'));
+  const ordersOf = (ov, st) => (ov && ov.by_status && ov.by_status[st] && ov.by_status[st].orders) || 0;
+
+  // 讀現在線上的首頁，拿首頁照片、大標、副標和「近期概覽」前幾張（同一個網域，不另外存）
+  async function fetchHome() {
+    const res = await fetch('/', { cache: 'no-cache', credentials: 'same-origin' });
+    if (!res.ok) throw new Error('首頁 ' + res.status);
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const base = location.origin + '/';
+    const pick = (img, min) => {
+      if (!img) return '';
+      let best = null;
+      for (const part of (img.getAttribute('srcset') || '').split(',')) {
+        const [u, w] = part.trim().split(/\s+/);
+        const n = parseInt(w, 10) || 0;
+        if (u && n >= min && (!best || n < best.n)) best = { u, n };
+      }
+      const raw = best ? best.u : (img.getAttribute('src') || '');
+      try {
+        const url = new URL(raw, base);
+        if (url.origin === location.origin || url.hostname === 'drive.google.com') return url.href;
+      } catch (_) { /* 網址怪怪的就不用 */ }
+      return '';
+    };
+    const h1 = $('.hero h1', doc);
+    const lede = $('.hero .lede', doc);
+    return {
+      hero: pick($('.hero .slide img', doc), 640),
+      title: h1 ? (h1.getAttribute('aria-label') || h1.textContent || '').trim() : '',
+      lede: lede ? lede.textContent.trim() : '',
+      reel: $$('#reel figure', doc).slice(0, 4).map((f) => ({ src: pick($('img', f), 320), cap: ($('figcaption', f) || {}).textContent || '' })),
+    };
+  }
+
+  const LOAD = {
+    async site() {
+      const [home, mine] = await Promise.allSettled([fetchHome(), rpcData('site_me')]);
+      const out = { home: home.status === 'fulfilled' ? home.value : null, drafts: null, lastPub: null };
+      if (mine.status === 'fulfilled' && mine.value && mine.value.can_edit) {
+        const docs = await rpcData('site_load');
+        let n = 0, last = null;
+        for (const d of docs || []) {
+          if (d.draft != null && JSON.stringify(d.draft) !== JSON.stringify(d.published)) n++;
+          if (d.published_at && (!last || d.published_at > last.at)) last = { at: d.published_at, by: d.published_by_name };
+        }
+        out.drafts = n; out.lastPub = last;
+      }
+      if (!out.home && out.drafts == null) throw new Error('官網資料讀不到');
+      return out;
+    },
+    async 'scarf-scan'() {
+      const [ov, waiting] = await Promise.all([overview(), rpcData('gs_admin_list_orders', { p: { status: ['paid'], delivery: 'pickup', limit: 0 } })]);
+      return { test: !!ov.test_mode, picked: ordersOf(ov, 'picked_up'), wait: (waiting && waiting.total) || 0 };
+    },
+    async scarf() {
+      const [ov, list] = await Promise.all([overview(), rpcData('gs_admin_list_orders', { p: { limit: 2 } })]);
+      return {
+        test: !!ov.test_mode, recon: ordersOf(ov, 'reported'), bank: ov.bank_unmatched || 0,
+        // 只拿單號、條數、取貨方式、金額、狀態；訂購人的姓名、電話、信箱不顯示
+        rows: ((list && list.rows) || []).map((r) => ({ no: r.order_no, qty: r.qty, members: r.members, delivery: r.delivery, total: r.total, status: r.status, label: r.status_label })),
+      };
+    },
+    async 'rb-admin'() {
+      const head = () => sb.from('rb_records').select('id', { count: 'exact', head: true });
+      const [wait, pay, rows] = await Promise.all([
+        countOf(head().eq('status', 'submitted')),
+        countOf(head().eq('status', 'approved')),
+        rowsOf(sb.from('rb_records').select('department,account_name,amount,created_at').eq('status', 'submitted').order('created_at', { ascending: false }).limit(2)),
+      ]);
+      return { wait, pay, rows };
+    },
+    async rb() {
+      const uid = me.session.user.id;
+      const [act, rows] = await Promise.all([
+        countOf(sb.from('rb_records').select('id', { count: 'exact', head: true }).eq('submitter_id', uid).in('status', ['submitted', 'approved', 'returned'])),
+        rowsOf(sb.from('rb_records').select('status,account_name,amount,reimbursement_date,created_at').eq('submitter_id', uid).not('status', 'in', '(void,cancelled)').order('created_at', { ascending: false }).limit(2)),
+      ]);
+      return { active: act, rows };
+    },
+  };
+
+  const DATA = {};
+  let lastLoad = 0;
+  let loadSeq = 0;
+
+  function paint(id) {
+    const li = $(`.win[data-id="${id}"]`, $('#wins'));
+    if (!li) return;
+    $('.mini', li).innerHTML = MINI[id](DATA[id]);
+    const st = statusOf(id, DATA[id]);
+    const p = $('.win-status', li);
+    p.textContent = st.text;
+    p.classList.toggle('bad', !!st.bad);
+  }
+
+  async function refreshData() {
+    const seq = ++loadSeq;
+    lastLoad = Date.now();
+    ovPromise = null;
+    const ids = visibleIds().filter((id) => LOAD[id]);
+    await Promise.all(ids.map((id) => LOAD[id]()
+      .then((d) => { if (seq === loadSeq) DATA[id] = d; })
+      .catch((err) => { if (seq === loadSeq && !DATA[id]) DATA[id] = { err: String((err && err.message) || err) }; })
+      .finally(() => { if (seq === loadSeq) paint(id); })));
+    if (seq !== loadSeq || !me) return;
+    const st = $('#stamp');
+    if (ids.length) { st.textContent = `即時摘要 ${hm(new Date())} 更新`; st.hidden = false; }
+  }
+
+  // ---------- 櫥窗排法 ----------
+  const DEFAULT_LAYOUT = () => ({ v: 1, order: SYSTEMS.map((s) => s.id), w: Object.fromEntries(SYSTEMS.map((s) => [s.id, s.w])), t: 0 });
+  function normalize(L) {
+    const ids = SYSTEMS.map((s) => s.id);
+    const order = [];
+    if (L && Array.isArray(L.order)) for (const id of L.order) if (ids.includes(id) && !order.includes(id)) order.push(id);
+    for (const id of ids) if (!order.includes(id)) order.push(id);
+    const w = {};
+    for (const id of ids) w[id] = L && L.w && WIDTHS[L.w[id]] ? L.w[id] : SYS[id].w;
+    return { v: 1, order, w, t: Number(L && L.t) || 0 };
+  }
+  const localStore = () => (isPublic() ? sessionStorage : localStorage);
+  function loadLayout() {
+    const meta = me.session.user.user_metadata && me.session.user.user_metadata[LAYOUT_META];
+    let local = null;
+    try { local = JSON.parse(localStore().getItem(LAYOUT_LOCAL + me.session.user.id) || 'null'); } catch (_) { local = null; }
+    const a = meta && typeof meta === 'object' ? meta : null;
+    const pickL = a && local ? ((Number(local.t) || 0) > (Number(a.t) || 0) ? local : a) : (a || local);
+    return normalize(pickL);
+  }
+  async function saveLayout(L) {
+    const clean = normalize(L);
+    clean.t = Date.now();
+    try { localStore().setItem(LAYOUT_LOCAL + me.session.user.id, JSON.stringify(clean)); } catch (_) { /* 這台電腦不給存 */ }
+    try {
+      const { data, error } = await sb.auth.updateUser({ data: { [LAYOUT_META]: clean } });
+      if (error) throw error;
+      if (data && data.user && me) me.session = { ...me.session, user: data.user };
+      return { layout: clean, synced: true };
+    } catch (_) {
+      return { layout: clean, synced: false };
+    }
+  }
+
+  let layout = null;   // 存好的排法
+  let draft = null;    // 編輯中的排法
+  let editing = false;
+  const cur = () => draft || layout;
+  const visibleIds = () => cur().order.filter((id) => SYS[id] && SYS[id].show(me));
+
+  function winHTML(s) {
+    const ext = s.external ? ' target="_blank" rel="noopener"' : '';
+    return `<li class="win${s.look ? ' ' + s.look : ''}" data-id="${s.id}">
+      <div class="win-view"><div class="mini" aria-hidden="true"></div>${s.act ? `<a class="win-act" href="${s.act.href}">${s.act.html}</a>` : ''}</div>
+      <div class="win-foot"><h2 class="win-name"><a class="win-link" href="${s.href}"${ext} aria-describedby="st-${s.id}">${esc(s.name)}${s.external ? '<span class="sr">（另開分頁）</span>' : ''}</a></h2>
+        <p class="win-status" id="st-${s.id}"></p></div>
+      <div class="win-tools" role="group" aria-label="${esc(s.name)}的位置和寬度">
+        <span class="tb-group"><button class="tb" type="button" data-move="-1" aria-label="把${esc(s.name)}往前移">↑</button><button class="tb" type="button" data-move="1" aria-label="把${esc(s.name)}往後移">↓</button></span>
+        <span class="tb-group tb-width" role="group" aria-label="${esc(s.name)}的寬度">${Object.entries(WIDTHS).map(([k, t]) => `<button class="tb" type="button" data-w="${k}" aria-pressed="false">${t}<span class="sr">（${WIDTH_SR[k]}）</span></button>`).join('')}</span>
+        <span class="tb-label" aria-hidden="true">寬度</span>
+      </div>
+    </li>`;
+  }
+
+  const canDrag = () => window.matchMedia('(pointer: fine) and (min-width: 641px)').matches;
+
+  function applyLayout() {
+    const wins = $('#wins');
+    const L = cur();
+    const ids = visibleIds();
+    ids.forEach((id, i) => {
+      const li = $(`.win[data-id="${id}"]`, wins);
+      if (!li) return;
+      wins.appendChild(li);
+      li.dataset.w = L.w[id];
+      li.style.setProperty('--i', i);
+      li.draggable = editing && canDrag();
+      $('[data-move="-1"]', li).disabled = i === 0;
+      $('[data-move="1"]', li).disabled = i === ids.length - 1;
+      for (const b of $$('[data-w]', li)) if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset.w === L.w[id]));
+    });
+    for (const a of $$('.win-link, .win-act', wins)) {
+      if (editing) { a.setAttribute('tabindex', '-1'); a.setAttribute('aria-disabled', 'true'); }
+      else { a.removeAttribute('tabindex'); a.removeAttribute('aria-disabled'); }
+    }
+  }
+
+  function say(t) { const el = $('#sr-live'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
+
+  function setEditing(on) {
+    editing = on;
+    $('#wins').classList.toggle('editing', on);
+    $('#editbar').hidden = !on;
+    $('#edit-toggle').setAttribute('aria-pressed', String(on));
+    applyLayout();
+  }
+  function startEdit() {
+    draft = normalize(layout);
+    setEditing(true);
+    const first = $('#wins .tb:not(:disabled)');
+    if (first) first.focus();
+    say('進入編輯櫥窗。');
+  }
+  function cancelEdit() {
+    draft = null;
+    setEditing(false);
+    $('#edit-toggle').focus();
+    say('已取消，排法沒有改。');
+  }
+  async function saveEdit() {
+    const btn = $('#edit-save');
+    btn.disabled = true; btn.textContent = '儲存中…';
+    try {
+      const r = await saveLayout(draft);
+      layout = r.layout;
+      draft = null;
+      setEditing(false);
+      $('#edit-toggle').focus();
+      say(r.synced ? '已儲存，換電腦登入也是這個排法。' : '已存在這台電腦；同步到帳號沒有成功，換電腦會是原本的排法。');
+      if (!r.synced) showStamp('排法只存在這台電腦（同步到帳號沒有成功）');
+    } finally {
+      btn.disabled = false; btn.textContent = '完成儲存';
+    }
+  }
+  function showStamp(t) { const st = $('#stamp'); st.textContent = t; st.hidden = false; }
+
+  function swap(a, b) {
+    const o = draft.order;
+    const i = o.indexOf(a), j = o.indexOf(b);
+    if (i < 0 || j < 0 || i === j) return;
+    [o[i], o[j]] = [o[j], o[i]];
+  }
+  function move(id, dir) {
+    const ids = visibleIds();
+    const i = ids.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    swap(id, ids[j]);
+    applyLayout();
+    const li = $(`.win[data-id="${id}"]`);
+    const same = $(`[data-move="${dir}"]`, li);
+    (same && !same.disabled ? same : $(`[data-move="${-dir}"]`, li)).focus();
+    say(`${SYS[id].name}移到第 ${j + 1} 個，共 ${ids.length} 個。`);
+  }
+  function setWidth(id, w) {
+    draft.w[id] = w;
+    applyLayout();
+    say(`${SYS[id].name}寬度改成${WIDTHS[w]}（${WIDTH_SR[w]}）。`);
+  }
+
+  function bindEditing() {
+    const wins = $('#wins');
+    $('#edit-toggle').addEventListener('click', () => (editing ? cancelEdit() : startEdit()));
+    $('#edit-save').addEventListener('click', saveEdit);
+    $('#edit-reset').addEventListener('click', () => {
+      draft = DEFAULT_LAYOUT();
+      applyLayout();
+      say('已恢復預設排法；按「完成儲存」才會記住。');
+    });
+    document.addEventListener('keydown', (e) => { if (editing && e.key === 'Escape') cancelEdit(); });
+    wins.addEventListener('click', (e) => {
+      if (!editing) return;
+      const a = e.target.closest('a');
+      if (a) { e.preventDefault(); return; }
+      const b = e.target.closest('button.tb');
+      if (!b || b.disabled) return;
+      const id = b.closest('.win').dataset.id;
+      if (b.dataset.move) move(id, Number(b.dataset.move));
+      else if (b.dataset.w) setWidth(id, b.dataset.w);
+    });
+    // 桌機拖曳：拖到另一扇窗上放開，兩扇對調
+    let dragId = null;
+    wins.addEventListener('dragstart', (e) => {
+      const li = e.target.closest && e.target.closest('.win');
+      if (!editing || !li || !li.draggable) { e.preventDefault(); return; }
+      dragId = li.dataset.id;
+      li.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', dragId); } catch (_) { /* ignore */ }
+    });
+    wins.addEventListener('dragover', (e) => {
+      const li = e.target.closest && e.target.closest('.win');
+      if (!dragId || !li || li.dataset.id === dragId) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      for (const x of $$('.win.drop', wins)) if (x !== li) x.classList.remove('drop');
+      li.classList.add('drop');
+    });
+    wins.addEventListener('dragleave', (e) => {
+      const li = e.target.closest && e.target.closest('.win');
+      if (li && !li.contains(e.relatedTarget)) li.classList.remove('drop');
+    });
+    wins.addEventListener('drop', (e) => {
+      const li = e.target.closest && e.target.closest('.win');
+      if (!dragId || !li || li.dataset.id === dragId) return;
+      e.preventDefault();
+      const other = li.dataset.id;
+      swap(dragId, other);
+      applyLayout();
+      const ids = visibleIds();
+      say(`${SYS[dragId].name}和${SYS[other].name}對調，現在是第 ${ids.indexOf(dragId) + 1} 個。`);
+    });
+    wins.addEventListener('dragend', () => {
+      dragId = null;
+      for (const x of $$('.win.dragging, .win.drop', wins)) x.classList.remove('dragging', 'drop');
+    });
+    window.matchMedia('(pointer: fine) and (min-width: 641px)').addEventListener('change', () => { if (editing) applyLayout(); });
+  }
 
   // ---------- 畫面 ----------
   function show(view) {
     for (const id of ['view-loading', 'view-login', 'view-home']) $('#' + id).hidden = id !== view;
+    const home = view === 'view-home';
+    $('#logout').hidden = !home;
+    $('#edit-toggle').hidden = !home || !visibleIds().length;
   }
 
   function greeting() {
-    const h = new Date().getHours();
+    const h = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Taipei' })) % 24;
     return h < 5 ? '夜深了' : h < 11 ? '早安' : h < 18 ? '午安' : '晚安';
+  }
+
+  // 部門和職稱一樣（例如「會長」「會長」）或職稱已經包含部門時只寫一次
+  function roleLine(p) {
+    const d = String(p.department || '').trim();
+    const pos = String(p.position || '').trim();
+    if (!d || !pos) return d || pos;
+    if (d === pos || pos.includes(d)) return pos;
+    if (d.includes(pos)) return d;
+    return `${d}・${pos}`;
   }
 
   function renderHome() {
     const p = me.profile;
     const name = (p && p.full_name) || (me.session.user.user_metadata && me.session.user.user_metadata.full_name) || me.session.user.email;
     $('#who-name').textContent = `${greeting()}，${name}`;
-    $('#who-role').textContent = p ? [p.department, p.position].filter(Boolean).join('・') : me.session.user.email;
+    $('#who-role').textContent = p ? roleLine(p) : me.session.user.email;
 
     const notice = $('#home-notice');
     notice.hidden = true;
@@ -103,22 +561,24 @@
       notice.hidden = false;
     }
 
-    const list = SYSTEMS.filter((s) => s.show(me));
-    $('#tiles').innerHTML = list.map((s, i) => `
-      <a class="tile" href="${s.href}" style="--i:${i}">
-        <span class="tile-icon">${icon(s.icon)}</span>
-        <span class="tile-text"><span class="tile-name">${esc(s.name)}</span><span class="tile-desc">${esc(s.desc)}</span></span>
-        <span class="tile-go" aria-hidden="true">→</span>
-      </a>`).join('');
-    $('#tiles').hidden = !list.length;
-
-    const showOthers = p && p.status === 'active';
-    $('#others').hidden = !showOthers;
-    if (showOthers) {
-      $('#others-list').innerHTML = OTHERS.map((o) => `<li><a href="${o.href}">${esc(o.name)}</a><span>${esc(o.desc)}</span></li>`).join('');
-    }
+    layout = loadLayout();
+    draft = null;
+    editing = false;
+    for (const k of Object.keys(DATA)) delete DATA[k];
+    const wins = $('#wins');
+    const ids = visibleIds();
+    wins.classList.remove('editing', 'settled');
+    wins.innerHTML = ids.map((id) => winHTML(SYS[id])).join('');
+    wins.hidden = !ids.length;
+    $('#editbar').hidden = true;
+    $('#edit-toggle').setAttribute('aria-pressed', 'false');
+    $('#stamp').hidden = true;
+    applyLayout();
+    ids.forEach(paint);
     show('view-home');
     $('#who-name').focus({ preventScroll: true });
+    setTimeout(() => wins.classList.add('settled'), 1400);
+    refreshData();
   }
 
   async function loadMe(session) {
@@ -154,6 +614,8 @@
 
   function showLogin(msg) {
     me = null;
+    editing = false; draft = null;
+    loadSeq++;
     show('view-login');
     loginError(msg);
     refreshGoogle();
@@ -216,6 +678,7 @@
     $('#login-form').addEventListener('submit', onLogin);
     $('#login-public').addEventListener('change', refreshGoogle);
     $('#logout').addEventListener('click', logout);
+    bindEditing();
     for (const ev of ['pointerdown', 'keydown', 'scroll', 'touchstart']) {
       window.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true });
     }
@@ -224,11 +687,15 @@
         logout().then(() => loginError('閒置超過 30 分鐘，為了安全已自動登出。'));
       }
     }, 60 * 1000);
+    // 回到這個分頁時，即時摘要超過一分鐘就重抓（編輯中不動）
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && me && !editing && Date.now() - lastLoad > REFRESH_MS) refreshData();
+    });
 
     // 在別的分頁（報帳系統、領巾後台）登出時，這裡也跟著回到登入畫面
     sb.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT' && me) showLogin('');
-      if (event === 'TOKEN_REFRESHED' && me && session) me.session = session;
+      if ((event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && me && session) me.session = session;
     });
 
     const { data } = await sb.auth.getSession();
