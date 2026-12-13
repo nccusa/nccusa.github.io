@@ -19,7 +19,7 @@
   const PUBLIC_FLAG = 'rb-public-computer';
   // 「用 Google 登入」試用中（說明見 /assets/google-login.js）
   const GOOGLE_CLIENT_ID = '1022079593950-e914avq2iv5u5a687ira7oa6s7a2e2kg.apps.googleusercontent.com';
-  const GOOGLE_PILOT = true;
+  const GOOGLE_PILOT = false;   // 2026-12-13 開放給所有人（Google 那邊發布成正式版之後才合併）
   // 財會管理員閒置 30 分鐘自動登出（和報帳系統一樣）
   const IDLE_LIMIT_MS = 30 * 60 * 1000;
   const FINANCE_ROLES = ['admin', 'finance', 'accountant'];
