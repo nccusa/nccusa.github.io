@@ -3,6 +3,7 @@
 學生會的主網站 repo。自訂網域 `nccusa.tw` 設在這個 repo 的 GitHub Pages，學生會帳號底下其他有開 Pages 的 repo 會自動出現在 `nccusa.tw/<repo 名稱>/`。
 
 - 官網第一版（2026-12-10 上線，風格「指南山」）：首頁 `/`、關於 `/about/`、活動 `/events/`、常用連結 `/links/`、隱私權說明 `/privacy/`。
+- 2026-12-11 首頁換成照片版（`site-src` 產生，單頁，段落 `#rights`、`#impact`、`#photos`、`#partner`、`#about`）。**2026-12-14 會長要求拿掉第一版的 `/about/`**（Google 還在列舊頁）：刪掉 `about/`，`404.html` 把 `/about/` 轉到 `/#about`，`sitemap.xml` 拿掉。`/events/`、`/links/`、`/privacy/` 還是第一版的頁面，要不要換掉待會長決定（`/links/` 是 IG 簡介連結）。
 - `404.html` 負責把舊網址轉到新網址。
 - `admin/`：幹部入口（2026-12-10 起，簡單版）。登入一次，依權限顯示報帳系統、財務後台、領巾預購後台、領巾掃描、議會文件產生器的入口。不讓搜尋引擎收錄、不放 GA。2026-12-10 起每一頁右上角有「幹部登入」按鈕，頁尾也有連結（會長要求要明顯）。
 
@@ -30,7 +31,7 @@
 - 首頁有組織資料（JSON-LD，含 `assets/logo-512.png`）；活動頁和首頁會把有日期、有地點的近期活動轉成 Google 的活動資料（`assets/site.js`）。
 - 圖示：`assets/sa-mark.svg`（電腦）、`assets/icon-48.png`（Google 搜尋結果）、`apple-touch-icon.png`（iPhone 加到主畫面），根目錄另有 `favicon.ico` 給沒寫圖示的頁面用。首頁是 `site-src/src/render.mjs` 產生的，圖示要寫在它的 `<head>` 裡（2026-12-11 補上，之前分頁沒有小 logo）。
 - Search Console 用學生會 Google 帳號管理。改版後記得重新提交 `sitemap.xml`。
-- **大改版時盡量保留現在的網址**（`/about/`、`/events/`、`/links/`、`/privacy/`）。真的要換，就在 `404.html` 的對照表加舊網址轉新網址，搜尋排名和 IG 簡介的連結才不會斷。
+- **大改版時盡量保留現在的網址**（`/events/`、`/links/`、`/privacy/`；`/about/` 已轉到 `/#about`）。真的要換，就在 `404.html` 的對照表加舊網址轉新網址，搜尋排名和 IG 簡介的連結才不會斷。
 
 ## 規則（給之後改網站的人和 AI）
 - repo 名稱就是網址路徑，已對外使用的 repo 不要改名；要改名就在 `404.html` 的對照表加一行舊路徑 → 新路徑。

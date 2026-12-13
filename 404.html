@@ -8,6 +8,9 @@
 <script>
   // 舊網址轉到新網址（2026-12-10 網站搬到 nccusa.tw、repo 改名後的對照）
   (function () {
+    // 拿掉的舊頁面，轉到首頁的對應段落（2026-12-14 會長要求拿掉第一版的「關於」頁，內容在首頁「關於」）
+    var GONE = { '/about': '/#about', '/about/': '/#about', '/about/index.html': '/#about' };
+    if (GONE[location.pathname]) { location.replace(GONE[location.pathname]); return; }
     var MOVED = [
       ['/nccu_graduation_scarf', '/scarf'],
       ['/xmas-cinema', '/xmas-cinema-2026'],
