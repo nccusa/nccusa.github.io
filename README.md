@@ -23,7 +23,7 @@
 - **動畫**：首屏的天氣來自 Open-Meteo（免金鑰，只查政大的座標）；拿不到就下小雨。設定「減少動態」的人不會看到動畫。原則是不用黑色底，也不跟著深色模式變黑。
 - IG 簡介的連結用 `https://nccusa.tw/links/`（之後裝 GA 可以加 `?utm_source=instagram&utm_medium=social&utm_campaign=bio`）。
 - Facebook、Threads 的網址還沒確認，所以頁尾和常用連結先只放 IG；確認後加在頁尾和 `links/` 的「social」那一排。
-- 官網目前沒裝 GA。要裝的話先改 `/privacy/` 的說明。
+- **GA（2026-12-15 會長）**：Google 代碼 `GTM-KGLCW9G5` → GA4 串流「政大學生會官網」`G-P8DY1NYXX6`。載入程式在 `assets/ga.js`（只在 nccusa.tw 正式網址載入，`/admin/` 不載，關掉 Google 信號和廣告個人化）；首頁由 `site-src/src/render.mjs` 放進 `<head>`（後台預覽不放），`events/`、`links/`、`privacy/` 各自引用。改 GA 的做法要同步改 `/privacy/` 的說明。領巾預購（`/scarf/preorder/`）和領巾首頁（`/scarf/`）各有自己的 GA，不在這裡。
 
 ## 搜尋引擎（SEO）
 - 根目錄的 `robots.txt` 和 `sitemap.xml` 是整個 nccusa.tw 的：搜尋引擎只讀最上層這一份。新的子網站有自己的網站地圖，就在 `robots.txt` 加一行 `Sitemap:`；官網新增或刪除頁面就改 `sitemap.xml`。

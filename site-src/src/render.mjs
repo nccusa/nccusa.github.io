@@ -421,7 +421,7 @@ export function render(S, LIB, X, opt = {}) {
   <meta property="og:image:alt" content="政大學生會的標誌">
   <meta property="og:locale" content="zh_TW">
   <meta name="theme-color" content="#EEF0F2">
-  ${PREVIEW ? '<meta name="robots" content="noindex">' : ''}
+  ${PREVIEW ? '<meta name="robots" content="noindex">' : '<script src="/assets/ga.js?v=20261215a" async></script>'}
   ${H.slides[0] && usable(H.slides[0].photo) ? `<link rel="preload" as="image" href="${src(H.slides[0].photo, 1280)}" imagesrcset="${widthsOf(H.slides[0].photo).map(w => `${src(H.slides[0].photo, w)} ${w}w`).join(', ')}" imagesizes="(max-aspect-ratio: 3/2) 150vh, 100vw">` : ''}
   ${css}
   ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
