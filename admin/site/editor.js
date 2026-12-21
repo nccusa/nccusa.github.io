@@ -22,7 +22,6 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const [k, v] of Object.entries(attrs)) {
     if (v == null || v === false) continue;
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'html') el.innerHTML = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
   for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(c));
@@ -225,9 +224,33 @@ function refreshSave(key) {
 const curKey = () => st.cur === 'library' ? 'library' : (SECTIONS.find(s => (s.id || s.key) === st.cur) || {}).key;
 function changed(key) { if (curKey() === key) refreshSave(key); else updateBar(); }
 
+// 網址欄位只收 https:// 或 http:// 開頭的完整網址（網站產生器也會把其他寫法換成 #，這裡先提醒）
+const URL_OK = v => !v || /^https?:\/\/[^\s]+$/i.test(String(v).trim());
+const URL_KEYS = (() => {
+  const keys = new Map();
+  (function walk(o) {
+    if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === 'object') { if (o.t === 'url' && o.k) keys.set(o.k, o.label || o.k); Object.values(o).forEach(walk); }
+  })(SECTIONS);
+  return keys;
+})();
+function badUrls(draft) {
+  const bad = [];
+  (function walk(o) {
+    if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) {
+      if (URL_KEYS.has(k) && typeof v === 'string' && !URL_OK(v)) bad.push(URL_KEYS.get(k));
+      else if (v && typeof v === 'object') walk(v);
+    }
+  })(draft);
+  return [...new Set(bad)];
+}
+
 async function saveDoc(key) {
   const doc = st.docs[key];
   if (!isDirty(key)) return;
+  const bad = key === 'library' ? [] : badUrls(doc.draft);
+  if (bad.length) { alert(`「${bad.join('」「')}」要填 https:// 開頭的完整網址，例如 https://www.instagram.com/nccu_sa/。\n\n改好再按一次「存草稿」。`); return; }
   const btn = curKey() === key ? $('#btn-save') : null; if (btn) { btn.disabled = true; btn.textContent = '存檔中…'; }
   try {
     const r = await store.save(key, doc.draft, doc.draft_updated_at);
@@ -264,6 +287,13 @@ function field(f, key, path) {
     case 'text': case 'url': case 'email': case 'date': case 'number': {
       const inp = h('input', { id, type: f.t === 'date' || f.t === 'number' ? 'text' : f.t, value: val ?? '', 'aria-describedby': help ? id + '-h' : null, inputmode: f.t === 'number' ? 'decimal' : null, placeholder: f.t === 'date' ? '2026-12-09' : null, spellcheck: 'false' });
       inp.addEventListener('input', () => update(f.t === 'number' ? (inp.value === '' ? undefined : Number(inp.value)) : inp.value));
+      if (f.t === 'url') {
+        const warn = h('p', { class: 'warn', id: id + '-w', hidden: true }, '要用 https:// 開頭的完整網址，不然存不了。');
+        const check = () => { const ok = URL_OK(inp.value); warn.hidden = ok; inp.setAttribute('aria-invalid', ok ? 'false' : 'true'); inp.setAttribute('aria-describedby', [help ? id + '-h' : '', ok ? '' : id + '-w'].filter(Boolean).join(' ') || ''); };
+        inp.addEventListener('input', check); check();
+        put(wrap, h('div', { class: 'lab-row' }, lab, counter(inp)), help, inp, warn);
+        break;
+      }
       const extra = f.t === 'date' ? h('p', { class: 'help' }, '寫成 2026-12-09（或 2026-12）；也可以寫「114-2」「第 26 屆」這種文字，會照原樣顯示。') : null;
       put(wrap, h('div', { class: 'lab-row' }, lab, counter(inp)), help, inp, extra);
       break;

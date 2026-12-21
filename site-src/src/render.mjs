@@ -8,14 +8,32 @@ export function render(S, LIB, X, opt = {}) {
   const ADMIN = opt.admin || 'https://nccusa.tw/admin/';
   const A = opt.assets || 'assets/';
   const IMG = opt.img || 'img/';
-  const P = LIB.photos, ALB = LIB.albums;
+  // 內容來自後台，任何幹部都能存草稿：先把照片庫裡格式不對的編號、雲端 ID、寬高濾掉，
+  // 之後所有文字一律經過 esc()、網址經過 safeUrl()、JSON 經過 jsonText()，才放進網頁。
+  const ID = /^[A-Za-z0-9_-]{1,80}$/;
+  const okId = v => typeof v === 'string' && ID.test(v);
+  const posNum = v => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined);
+  const P = {}, ALB = {};
+  for (const [k, p] of Object.entries((LIB && LIB.photos) || {})) {
+    if (okId(k) && p && typeof p === 'object') P[k] = { ...p, drive: okId(p.drive) ? p.drive : '', w: posNum(p.w), h: posNum(p.h) };
+  }
+  for (const [k, a] of Object.entries((LIB && LIB.albums) || {})) if (okId(k) && a && typeof a === 'object') ALB[k] = a;
   // 只用「可以公開」的照片；預覽時「待確認」的照片也先顯示，但會加上標記
   const usable = id => P[id] && (P[id].status === 'ok' || (PREVIEW && P[id].status === 'check'));
-  const src = (id, w) => X[id] ? `${IMG}${id}-${w}.webp` : `https://drive.google.com/thumbnail?id=${P[id].drive}&sz=w${w}`;
+  const src = (id, w) => X[id] ? `${IMG}${id}-${w}.webp` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(P[id].drive)}&sz=w${w}`;
   const widthsOf = id => X[id] ? X[id].widths : [640, 1280, 2000];
   const dims = id => X[id] ? [X[id].w, X[id].h] : [P[id].w || 1500, P[id].h || 1000];
 /* ---------- 小工具 ---------- */
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 網址只收 http(s)、mailto、tel 和沒有「xxx:」開頭的站內連結；其他（例如 javascript:）一律換成 #
+  const safeUrl = u => {
+    const t = String(u ?? '').trim();
+    if (/^(https?:|mailto:|tel:)/i.test(t)) return t;
+    return /^[^/?#]*:/.test(t) || /[\u0000-\u001f]/.test(t) ? '#' : t;
+  };
+  const href = u => esc(safeUrl(u));
+  // 放進 <script> 的 JSON：把 < > & 和兩個換行字元轉成 \uXXXX，內容就不能提早結束 <script>
+  const jsonText = o => JSON.stringify(o).replace(/[<>&\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
   const paras = s => String(s || '').split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
   const isDate = d => /^\d{4}-\d{2}(-\d{2})?$/.test(d || '');
   function longDate(d) {
@@ -27,7 +45,7 @@ export function render(S, LIB, X, opt = {}) {
   const vf = t => (PREVIEW && t ? `<mark class="vf" title="${esc(t)}" tabindex="0">待確認<span class="vf-tip">${esc(t)}</span></mark>` : '');
   const ext = '<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const STATUS = { done: '已完成', trial: '試辦', doing: '進行中', study: '研議中', school: '校方回覆', stuck: '推不動' };
-  const chip = s => `<span class="st st-${s}"><i aria-hidden="true"></i>${STATUS[s] || esc(s)}</span>`;
+  const chip = s => `<span class="st st-${STATUS[s] ? s : 'other'}"><i aria-hidden="true"></i>${STATUS[s] || esc(s)}</span>`;
   
   /* ---------- 照片 ---------- */
   function img(id, { sizes = '100vw', cls = '', eager = false, priority = false, alt } = {}) {
@@ -53,7 +71,7 @@ export function render(S, LIB, X, opt = {}) {
   // 可以點開放大的照片
   function zoom(id, opts = {}) {
     if (!P[id] || !usable(id)) return img(id, opts);
-    return `<button class="zoom${opts.btnCls ? ' ' + opts.btnCls : ''}" type="button" data-open="${id}" aria-label="放大照片：${esc(P[id].alt)}">${img(id, opts)}</button>`;
+    return `<button class="zoom${opts.btnCls ? ' ' + opts.btnCls : ''}" type="button" data-open="${esc(id)}" aria-label="放大照片：${esc(P[id].alt)}">${img(id, opts)}</button>`;
   }
   function ratio(id) { if (!P[id]) return '3 / 2'; const [w, h] = dims(id); return `${w} / ${h}`; }
   
@@ -97,6 +115,7 @@ export function render(S, LIB, X, opt = {}) {
   /* ---------- 介紹＋最近＋目錄 ---------- */
   const I = S.intro, T = S.toc || { items: [] };
   const R = S.rights, F = R.forum, PR = S.press, ST = PR.story;
+  const gk = (g, i) => (okId(g.key) ? g.key : 'g' + i); // 小組代號會變成網頁元素的 id
   const nIssues = R.groups.reduce((n, g) => n + g.issues.length, 0);
   const tocCount = href => ({
     '#rights': `${nIssues} 項議題｜${F.answers.reduce((n, o) => n + o.items.length, 0)} 題座談回覆｜${PR.items.length} 則報導`,
@@ -115,12 +134,12 @@ export function render(S, LIB, X, opt = {}) {
         </div>
         <aside class="latest" aria-labelledby="latest-h">
           <h2 id="latest-h">${esc(I.latestHeading)}</h2>
-          <ol>${I.latest.map(l => `<li><time datetime="${esc(l.date)}">${numDate(l.date)}</time><a href="${esc(l.href)}">${esc(l.text)}</a></li>`).join('')}</ol>
+          <ol>${I.latest.map(l => `<li><time datetime="${esc(l.date)}">${esc(numDate(l.date))}</time><a href="${href(l.href)}">${esc(l.text)}</a></li>`).join('')}</ol>
         </aside>
       </div>
       <nav class="toc" aria-labelledby="toc-h">
         <h2 id="toc-h" class="toc-h">${esc(T.heading || '這裡有什麼')}</h2>
-        <ol>${T.items.map((t, i) => `<li style="--k:${i}"><a href="${esc(t.href)}"><span class="toc-pic">${img(t.photo, { sizes: '(min-width: 980px) 18vw, 40vw' })}</span><span class="toc-txt"><b>${esc(t.title)}</b><span>${esc(t.text)}</span><small>${esc(tocCount(t.href))}</small></span></a></li>`).join('')}</ol>
+        <ol>${T.items.map((t, i) => `<li style="--k:${i}"><a href="${href(t.href)}"><span class="toc-pic">${img(t.photo, { sizes: '(min-width: 980px) 18vw, 40vw' })}</span><span class="toc-txt"><b>${esc(t.title)}</b><span>${esc(t.text)}</span><small>${esc(tocCount(t.href))}</small></span></a></li>`).join('')}</ol>
       </nav>
     </div>
   </section>
@@ -144,31 +163,31 @@ export function render(S, LIB, X, opt = {}) {
     <div class="wrap">
       <header class="sh">
         <h2 id="rights-h">${esc(R.heading)}</h2>
-        <p class="sh-note">資料更新到 ${longDate(R.updated)}</p>
+        <p class="sh-note">資料更新到 ${esc(longDate(R.updated))}</p>
       </header>
       <p class="sh-lede">${esc(R.lede)}</p>
       ${statusBar}
       <nav class="subnav" aria-label="這一章">
         <a href="#issues"><b>議題進度</b><span>${nIssues} 項</span></a>
-        <a href="#forum"><b>八長座談</b><span>${longDate(F.date)}</span></a>
+        <a href="#forum"><b>八長座談</b><span>${esc(longDate(F.date))}</span></a>
         <a href="#press"><b>記者會和媒體</b><span>${PR.items.length} 則報導</span></a>
       </nav>
       <div id="issues" class="part">
         <div class="tabs" role="tablist" aria-label="權益部小組">
-          ${R.groups.map((g, i) => `<button class="tab" role="tab" id="tab-${g.key}" aria-controls="panel-${g.key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-cover="${g.cover}"><span class="tn">${esc(g.name)}</span><span class="tc">${g.issues.length}<small> 項</small></span></button>`).join('')}
+          ${R.groups.map((g, i) => `<button class="tab" role="tab" id="tab-${gk(g, i)}" aria-controls="panel-${gk(g, i)}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-cover="${esc(g.cover)}"><span class="tn">${esc(g.name)}</span><span class="tc">${g.issues.length}<small> 項</small></span></button>`).join('')}
           <i class="tab-ink" aria-hidden="true"></i>
         </div>
         <div class="rgrid">
           <figure class="cover" id="cover">
             <div class="cover-frame" style="aspect-ratio:${ratio(R.groups[0].cover)}">
-              ${R.groups.map((g, i) => `<div class="cv${i === 0 ? ' on' : ''}" data-key="${g.cover}">${img(g.cover, { sizes: '(min-width: 980px) 40vw, 100vw' })}</div>`).join('')}
+              ${R.groups.map((g, i) => `<div class="cv${i === 0 ? ' on' : ''}" data-key="${esc(g.cover)}">${img(g.cover, { sizes: '(min-width: 980px) 40vw, 100vw' })}</div>`).join('')}
             </div>
             <figcaption class="cap" id="cover-cap">${(() => { const c = capText(R.groups[0].cover, R.groups[0].coverCaption); return `<span>${esc(c.where)}</span><span>${esc(c.when)}</span><span>攝影：${esc(c.by)}</span>`; })()}</figcaption>
-            <template id="cover-caps">${R.groups.map(g => { const c = capText(g.cover, g.coverCaption); return `<p data-key="${g.cover}"><span>${esc(c.where)}</span><span>${esc(c.when)}</span><span>攝影：${esc(c.by)}</span></p>`; }).join('')}</template>
+            <template id="cover-caps">${R.groups.map(g => { const c = capText(g.cover, g.coverCaption); return `<p data-key="${esc(g.cover)}"><span>${esc(c.where)}</span><span>${esc(c.when)}</span><span>攝影：${esc(c.by)}</span></p>`; }).join('')}</template>
           </figure>
           <div class="panels">
             ${R.groups.map((g, i) => `
-            <div class="panel" role="tabpanel" id="panel-${g.key}" aria-labelledby="tab-${g.key}"${i === 0 ? '' : ' hidden'}>
+            <div class="panel" role="tabpanel" id="panel-${gk(g, i)}" aria-labelledby="tab-${gk(g, i)}"${i === 0 ? '' : ' hidden'}>
               <p class="pmeta">${esc(g.summary)}<span>對口：${esc(g.office)}</span></p>
               <ul class="issues">
                 ${g.issues.map(it => `<li data-status="${esc(it.status)}"><details><summary>${chip(it.status)}<span class="it">${esc(it.title)}</span><time${isDate(it.date) ? ` datetime="${esc(it.date)}"` : ''}>${esc(numDate(it.date))}</time></summary><div class="ib"><p>${esc(it.body)}${vf(it.verify)}</p></div></details></li>`).join('')}
@@ -187,7 +206,7 @@ export function render(S, LIB, X, opt = {}) {
         <div class="fgrid">
           <div class="fhead">
             <h3 class="ph3">${esc(F.heading)}</h3>
-            <p class="pwhen"><time datetime="${esc(F.date)}">${longDate(F.date)}</time>，${esc(F.place)}</p>
+            <p class="pwhen"><time datetime="${esc(F.date)}">${esc(longDate(F.date))}</time>，${esc(F.place)}</p>
             <p class="flede">${esc(F.body)}</p>
             <figure class="fpic">${zoom(F.photo, { sizes: '(min-width: 980px) 30vw, 100vw' })}${cap(F.photo)}</figure>
           </div>
@@ -209,13 +228,13 @@ export function render(S, LIB, X, opt = {}) {
           <figure class="ppic">${zoom(ST.photo, { sizes: '(min-width: 980px) 56vw, 100vw' })}${cap(ST.photo)}</figure>
           <div class="pstory">
             <h4>${esc(ST.title)}</h4>
-            <p class="pwhen"><time datetime="${esc(ST.date)}">${longDate(ST.date)}</time>，${esc(ST.place)}</p>
+            <p class="pwhen"><time datetime="${esc(ST.date)}">${esc(longDate(ST.date))}</time>，${esc(ST.place)}</p>
             <p>${esc(ST.body)}</p>
             ${ST.responses ? `<p class="presp">${esc(ST.responses)}</p>` : ''}
           </div>
         </div>
         <ul class="news">
-          ${PR.items.map(n => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener"><time${isDate(n.date) ? ` datetime="${esc(n.date)}"` : ''}>${numDate(n.date)}</time><span class="no">${esc(n.outlet)}</span><span class="nt">${esc(n.title)}</span>${ext}<span class="sr">（另開新視窗）</span></a></li>`).join('')}
+          ${PR.items.map(n => `<li><a href="${href(n.url)}" target="_blank" rel="noopener"><time${isDate(n.date) ? ` datetime="${esc(n.date)}"` : ''}>${esc(numDate(n.date))}</time><span class="no">${esc(n.outlet)}</span><span class="nt">${esc(n.title)}</span>${ext}<span class="sr">（另開新視窗）</span></a></li>`).join('')}
         </ul>
       </div>
     </div>
@@ -231,9 +250,9 @@ export function render(S, LIB, X, opt = {}) {
   function sponsorBar(s) {
     if (!s) return '';
     const pc = v => (v / s.total * 100).toFixed(1) + '%';
-    return `<div class="spon" aria-label="贊助組成：現金約 ${s.cash} ${s.unit}（含公部門 ${s.public} ${s.unit}），物資約 ${s.goods} ${s.unit}">
+    return `<div class="spon" aria-label="贊助組成：現金約 ${esc(s.cash)} ${esc(s.unit)}（含公部門 ${esc(s.public)} ${esc(s.unit)}），物資約 ${esc(s.goods)} ${esc(s.unit)}">
       <div class="bar"><i class="b-pub" style="--w:${pc(s.public)}"></i><i class="b-cash" style="--w:${pc(s.cash - s.public)}"></i><i class="b-goods" style="--w:${pc(s.goods)}"></i></div>
-      <ul><li><i class="k-pub"></i>青年局 ${s.public} 萬</li><li><i class="k-cash"></i>其他現金 ${s.cash - s.public} 萬</li><li><i class="k-goods"></i>物資 ${s.goods} 萬</li></ul>
+      <ul><li><i class="k-pub"></i>青年局 ${esc(s.public)} 萬</li><li><i class="k-cash"></i>其他現金 ${esc(s.cash - s.public)} 萬</li><li><i class="k-goods"></i>物資 ${esc(s.goods)} 萬</li></ul>
     </div>`;
   }
   const impact = `
@@ -246,7 +265,7 @@ export function render(S, LIB, X, opt = {}) {
         <article class="ev ev-${i === 0 ? 'lead' : 'side'}">
           <figure class="evpic">${zoom(e.photo, { sizes: i === 0 ? '(min-width: 980px) 62vw, 100vw' : '(min-width: 980px) 46vw, 100vw' })}${cap(e.photo)}</figure>
           <div class="evbody">
-            <p class="evst"><span class="pill">${esc(e.status)}</span><time${isDate(e.date) ? ` datetime="${esc(e.date)}"` : ''}>${longDate(e.date)}</time></p>
+            <p class="evst"><span class="pill">${esc(e.status)}</span><time${isDate(e.date) ? ` datetime="${esc(e.date)}"` : ''}>${esc(longDate(e.date))}</time></p>
             <h3>${esc(e.title)}</h3>
             <p class="evplace">${esc(e.place)}</p>
             <p>${esc(e.summary)}${vf(e.verify)}</p>
@@ -353,9 +372,9 @@ export function render(S, LIB, X, opt = {}) {
   <footer class="foot">
     <div class="wrap">
       <div class="f-org"><p class="f-name">${esc(S.site.name)}</p><p>${esc(S.site.enName)}</p><p>${esc(S.site.address)}</p></div>
-      <nav aria-label="網站地圖">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="${esc(S.site.instagram)}" target="_blank" rel="noopener">Instagram${ext}</a>${S.site.facebook ? `<a href="${esc(S.site.facebook)}" target="_blank" rel="noopener">Facebook${ext}</a>` : ''}${S.site.threads ? `<a href="${esc(S.site.threads)}" target="_blank" rel="noopener">Threads${ext}</a>` : ''}<a href="${esc(ADMIN)}" data-admin-link>幹部登入</a></nav>
+      <nav aria-label="網站地圖">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="${href(S.site.instagram)}" target="_blank" rel="noopener">Instagram${ext}</a>${S.site.facebook ? `<a href="${href(S.site.facebook)}" target="_blank" rel="noopener">Facebook${ext}</a>` : ''}${S.site.threads ? `<a href="${href(S.site.threads)}" target="_blank" rel="noopener">Threads${ext}</a>` : ''}<a href="${esc(ADMIN)}" data-admin-link>幹部登入</a></nav>
       <p class="f-mail">寫信給我們<br><a href="mailto:${esc(S.site.email)}">${esc(S.site.email)}</a></p>
-      <p class="fine"><span>${esc(S.site.shortName)}　${esc(S.site.term)}</span><span>網站內容更新到 ${longDate(S.site.updated)}</span></p>
+      <p class="fine"><span>${esc(S.site.shortName)}　${esc(S.site.term)}</span><span>網站內容更新到 ${esc(longDate(S.site.updated))}</span></p>
     </div>
   </footer>`;
   
@@ -382,7 +401,7 @@ export function render(S, LIB, X, opt = {}) {
     </div>
     <div class="lb-thumbs" id="lb-thumbs"></div>
   </dialog>
-  <script type="application/json" id="albums">${JSON.stringify(albums).replace(/</g, '\\u003c')}</script>`;
+  <script type="application/json" id="albums">${jsonText(albums)}</script>`;
   
   /* ---------- 給搜尋引擎和 AI 的結構化資料 ---------- */
   const sameAs = [S.site.instagram, S.site.facebook, S.site.threads].filter(Boolean);
@@ -407,15 +426,15 @@ export function render(S, LIB, X, opt = {}) {
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>${esc(S.site.name)}｜${esc(S.site.shortName)}官方網站</title>
   <meta name="description" content="${esc(S.site.description)}">
-  <link rel="canonical" href="${esc(S.site.url)}">
+  <link rel="canonical" href="${href(S.site.url)}">
   <link rel="icon" href="/assets/sa-mark.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${esc(S.site.name)}">
   <meta property="og:description" content="${esc(S.site.shareText || '為可能，竭盡所能')}">
-  <meta property="og:url" content="${esc(S.site.url)}">
-  <meta property="og:image" content="${esc(S.site.url)}assets/og.png">
+  <meta property="og:url" content="${href(S.site.url)}">
+  <meta property="og:image" content="${href(S.site.url)}assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="政大學生會的標誌">
@@ -424,7 +443,7 @@ export function render(S, LIB, X, opt = {}) {
   ${PREVIEW ? '<meta name="robots" content="noindex">' : '<script src="/assets/ga.js?v=20261215a" async></script>'}
   ${H.slides[0] && usable(H.slides[0].photo) ? `<link rel="preload" as="image" href="${src(H.slides[0].photo, 1280)}" imagesrcset="${widthsOf(H.slides[0].photo).map(w => `${src(H.slides[0].photo, w)} ${w}w`).join(', ')}" imagesizes="(max-aspect-ratio: 3/2) 150vh, 100vw">` : ''}
   ${css}
-  ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
+  ${ld.map(o => `<script type="application/ld+json">${jsonText(o)}</script>`).join('\n')}
   </head>
   <body${PREVIEW ? ' class="preview"' : ''}>
   ${header}

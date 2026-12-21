@@ -33,7 +33,9 @@ const used = new Set();
   if (o && typeof o === 'object') for (const [kk, v] of Object.entries(o)) { if ((kk === 'photo' || kk === 'cover') && typeof v === 'string') used.add(v); else walk(v, kk); }
 })(S);
 const albums = new Set([...used].filter(id => LIB.photos[id]).map(id => LIB.photos[id].album));
-const want = Object.entries(LIB.photos).filter(([id, p]) => p.status === 'ok' && (used.has(id) || albums.has(p.album)));
+// 編號和雲端 ID 只收英數和 -_：會拿來當檔名和網址
+const safe = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(v);
+const want = Object.entries(LIB.photos).filter(([id, p]) => safe(id) && p && safe(p.drive) && p.status === 'ok' && (used.has(id) || albums.has(p.album)));
 let got = 0, kept = 0, failed = [];
 async function download(id, p) {
   const out = path.join(SRC, id + '.jpg'), stamp = out + '.drive';

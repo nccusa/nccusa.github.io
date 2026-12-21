@@ -29,7 +29,8 @@ const used = new Set();
 const albums = new Set([...used].filter(ok).map(id => P[id].album));
 for (const id of Object.keys(P)) if (ok(id) && albums.has(P[id].album)) used.add(id);
 if (process.argv.includes('--all-photos')) for (const id of Object.keys(P)) used.add(id);   // 試用版後台要用到照片庫裡每一張
-const ids = [...used].filter(id => ok(id) || (process.argv.includes('--all-photos') && P[id]));
+// 照片編號只收英數和 -_（後台存的內容可能被亂改，編號會拿來當檔名）
+const ids = [...used].filter(id => /^[A-Za-z0-9_-]{1,80}$/.test(id) && (ok(id) || (process.argv.includes('--all-photos') && P[id])));
 const missing = [...used].filter(id => !P[id]);
 if (missing.length) console.warn('內容用到、但照片庫裡沒有的照片：' + missing.join('、'));
 
