@@ -432,7 +432,7 @@ export function render(S, LIB, X, opt = {}) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${esc(S.site.name)}">
-  <meta property="og:description" content="${esc(S.site.shareText || '為可能，竭盡所能')}">
+  <meta property="og:description" content="${esc(S.site.shareText || '為了你，更在意')}">
   <meta property="og:url" content="${href(S.site.url)}">
   <meta property="og:image" content="${href(S.site.url)}assets/og.png">
   <meta property="og:image:width" content="1200">
