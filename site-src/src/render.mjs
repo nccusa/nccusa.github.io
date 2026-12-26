@@ -372,7 +372,7 @@ export function render(S, LIB, X, opt = {}) {
   <footer class="foot">
     <div class="wrap">
       <div class="f-org"><p class="f-name">${esc(S.site.name)}</p><p>${esc(S.site.enName)}</p><p>${esc(S.site.address)}</p></div>
-      <nav aria-label="網站地圖">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="${href(S.site.instagram)}" target="_blank" rel="noopener">Instagram${ext}</a>${S.site.facebook ? `<a href="${href(S.site.facebook)}" target="_blank" rel="noopener">Facebook${ext}</a>` : ''}${S.site.threads ? `<a href="${href(S.site.threads)}" target="_blank" rel="noopener">Threads${ext}</a>` : ''}<a href="${esc(ADMIN)}" data-admin-link>幹部登入</a></nav>
+      <nav aria-label="網站地圖">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="${href(S.site.instagram)}" target="_blank" rel="noopener">Instagram${ext}</a>${S.site.facebook ? `<a href="${href(S.site.facebook)}" target="_blank" rel="noopener">Facebook${ext}</a>` : ''}${S.site.threads ? `<a href="${href(S.site.threads)}" target="_blank" rel="noopener">Threads${ext}</a>` : ''}<a href="${esc(ADMIN)}" data-admin-link>幹部登入</a><a href="/privacy/">隱私權政策</a></nav>
       <p class="f-mail">寫信給我們<br><a href="mailto:${esc(S.site.email)}">${esc(S.site.email)}</a></p>
       <p class="fine"><span>${esc(S.site.shortName)}　${esc(S.site.term)}</span><span>網站內容更新到 ${esc(longDate(S.site.updated))}</span></p>
     </div>
