@@ -358,6 +358,7 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
         <label class="field">信箱<input id="login-email" type="email" autocomplete="username" inputmode="email" required></label>
         <label class="field">密碼<input id="login-password" type="password" autocomplete="current-password" required></label>
         <label class="check"><input id="login-public" type="checkbox"><span>這是會辦或公用電腦<small>關掉瀏覽器就會登出</small></span></label>
+        <div id="login-captcha"></div>
         <button id="login-submit" class="btn btn-primary" type="submit">登入</button>
       </form>
       <div class="links">
@@ -393,6 +394,7 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
 
 <script src="/assets/vendor/supabase.js?v=2"></script>
 <script src="/assets/google-login.js?v=20261210a"></script>
-<script src="/admin/admin.js?v=20261227a"></script>
+<script src="/assets/login-captcha.js?v=20261227a"></script>
+<script src="/admin/admin.js?v=20261227b"></script>
 </body>
 </html>

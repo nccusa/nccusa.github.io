@@ -634,6 +634,7 @@
   function refreshGoogle() {
     const G = window.NccusaGoogleLogin;
     const o = { box: $('#login-google'), or: $('#login-google-or'), note: $('#login-google-note') };
+    if (window.NccusaLoginCaptcha) window.NccusaLoginCaptcha.mount($('#login-captcha'));
     if (!G || !o.box) return;
     if (!G.enabled(GOOGLE_CLIENT_ID, GOOGLE_PILOT)) { G.hide(o); return; }
     if ($('#login-public').checked) {
@@ -660,9 +661,13 @@
     btn.disabled = true; btn.textContent = '登入中…';
     try {
       setPublic($('#login-public').checked);
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const cap = window.NccusaLoginCaptcha;
+      const captchaToken = cap ? await cap.token() : undefined;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password, options: { captchaToken } });
+      if (cap) cap.reset();
       if (error) {
         loginError(/Invalid login/i.test(error.message) ? '信箱或密碼不對'
+          : cap && cap.isError(error.message) ? cap.MSG
           : /banned/i.test(error.message) ? `這個帳號已停用，如有疑問請寄信到 ${CONTACT}`
           : /Email not confirmed/i.test(error.message) ? '這個信箱還沒完成驗證，請先到信箱點驗證連結'
           : '登入失敗：' + error.message);
