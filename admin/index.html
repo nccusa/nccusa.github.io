@@ -261,6 +261,11 @@ label.field small{display:block; margin-top:6px; color:var(--ink-2); font-size:1
 .acct-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px} .acct-card h2{font-size:19px; margin:0 0 6px}
 .acct-dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:8px 14px; font-size:15px} .acct-dl dt{color:var(--ink-2); font-weight:700} .acct-dl dd{margin:0} .acct-dl dd small{display:block; color:var(--ink-3); font-size:13px}
 .acct-note{margin:14px 0 0; color:var(--ink-3); font-size:13.5px}
+.mfa-qr{display:block; width:200px; height:200px; margin:10px auto; background:#fff; border:1px solid var(--rule); border-radius:12px; padding:8px}
+.mfa-secret{font-family:ui-monospace,Menlo,monospace; font-size:14px; letter-spacing:.08em; background:var(--white); border:1px solid var(--rule); border-radius:8px; padding:8px 10px; overflow-wrap:anywhere}
+.mfa-on{display:flex; align-items:center; gap:10px; flex-wrap:wrap} .mfa-on .tag{margin:0}
+#acct-mfa.must{border-color:var(--danger)} #acct-mfa.must h2::after{content:"　必須開啟"; color:var(--danger); font-size:14px}
+.home-mfa{margin:0 0 14px; padding:12px 16px; border-radius:12px; background:var(--danger-bg); color:var(--danger); font-weight:700}
 @media (max-width:760px){ .acct-grid{grid-template-columns:1fr} }
 .cd-log{list-style:none; margin:0; padding:0} .cd-log li{padding:10px 0; border-top:1px solid var(--rule); font-size:14px} .cd-log time{color:var(--ink-3); margin-right:8px} .cd-log div span{display:block; color:var(--ink-2)}
 #cd-toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px); background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:22px; font-size:15px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:50}
@@ -479,12 +484,18 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
           <label class="field">再輸入一次<input id="acct-pw2" type="password" autocomplete="new-password" maxlength="72" required></label>
           <button id="acct-save" class="btn btn-primary" type="submit">更新密碼</button>
         </form>
-        <p class="acct-note">兩步驟驗證之後會放在這裡（帳號改造第 7 步）。</p>
+      </div>
+      <div class="card acct-card" id="acct-mfa">
+        <h2>兩步驟驗證</h2>
+        <p class="lead">開了以後，用密碼登入任何一個後台都要多輸入手機驗證器 App 上的 6 碼。不登出就不會再問。正副會長和各系統的系統管理員一定要開。</p>
+        <p id="mfa-err" class="err" role="alert" hidden></p>
+        <div id="mfa-state"></div>
       </div>
     </div>
   </section>
 
   <section id="view-home" hidden>
+    <p id="home-mfa" class="home-mfa" hidden></p>
     <div class="hello">
       <div>
         <h1 id="who-name" tabindex="-1"></h1>
@@ -510,7 +521,8 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
 <script src="/assets/vendor/supabase.js?v=2"></script>
 <script src="/assets/google-login.js?v=20261210a"></script>
 <script src="/assets/login-captcha.js?v=20261227a"></script>
+<script src="/assets/mfa-gate.js?v=20261228a"></script>
 <script src="/admin/cadre.js?v=20261228d"></script>
-<script src="/admin/admin.js?v=20261228d"></script>
+<script src="/admin/admin.js?v=20261228e"></script>
 </body>
 </html>

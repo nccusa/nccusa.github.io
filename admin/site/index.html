@@ -13,8 +13,8 @@
 <div id="app"></div>
 <script>
   // 正式版才需要登入元件；試用模式不用
-  if (/(^|\.)nccusa\.tw$/.test(location.hostname) && !/[?&]demo/.test(location.search)) document.write('<script src="/assets/vendor/supabase.js?v=2"><\/script>');
+  if (/(^|\.)nccusa\.tw$/.test(location.hostname) && !/[?&]demo/.test(location.search)) document.write('<script src="/assets/vendor/supabase.js?v=2"><\/script><script src="/assets/mfa-gate.js?v=20261228a"><\/script>');
 </script>
-<script type="module" src="editor.js?v=20261221a"></script>
+<script type="module" src="editor.js?v=20261228a"></script>
 </body>
 </html>

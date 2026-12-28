@@ -52,6 +52,8 @@ function supabaseStore() {
     async me() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) return null;
+      // 兩步驟驗證（2026-12-28）：有開的人要再輸入 6 碼；按登出就當作沒登入
+      if (window.NccusaMfaGate && !(await window.NccusaMfaGate.check(sb))) return null;
       return rpc('site_me');
     },
     async load() { return rpc('site_load'); },

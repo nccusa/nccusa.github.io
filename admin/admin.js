@@ -572,6 +572,7 @@
       notice.hidden = false;
     }
 
+    renderHomeMfa();
     layout = loadLayout();
     draft = null;
     editing = false;
@@ -611,6 +612,7 @@
   async function enter(session) {
     show('view-loading');
     try {
+      if (window.NccusaMfaGate && !(await window.NccusaMfaGate.check(sb))) { showLogin(''); return; }
       await loadMe(session);
       lastActive = Date.now();
       renderHome();
@@ -701,9 +703,114 @@
     ];
     $('#acct-perm').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   }
+  // ---------- 兩步驟驗證（第 7 步） ----------
+  function mustMfa() {
+    const p = me.profile;
+    return Boolean((p && p.status === 'active' && (p.role === 'admin' || ['會長', '副會長'].includes(p.department))) || me.scarfRole === 'admin');
+  }
+  async function mfaFactors() {
+    const { data, error } = await sb.auth.mfa.listFactors();
+    if (error) throw error;
+    const all = (data && data.totp) || [];
+    // 上次開到一半沒完成的先清掉
+    for (const f of all.filter((x) => x.status !== 'verified')) { try { await sb.auth.mfa.unenroll({ factorId: f.id }); } catch (_) { /* ignore */ } }
+    return all.filter((x) => x.status === 'verified');
+  }
+  function mfaError(msg) { const el = $('#mfa-err'); el.textContent = msg || ''; el.hidden = !msg; }
+  async function renderMfa() {
+    const box = $('#mfa-state');
+    mfaError('');
+    box.innerHTML = '<p class="cd-empty">載入中…</p>';
+    $('#acct-mfa').classList.toggle('must', mustMfa());
+    let factors;
+    try { factors = await mfaFactors(); } catch (e) { box.innerHTML = ''; mfaError('讀不到設定：' + (e.message || e)); return; }
+    if (factors.length) {
+      box.innerHTML = `<div class="mfa-on"><span class="tag tag-ok">已開啟</span><span>${esc(new Date(factors[0].created_at).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' }))} 開的</span><button type="button" class="btn btn-ghost" id="mfa-off">關閉</button></div>
+        ${mustMfa() ? '<p class="acct-note">你是系統管理員，請不要關閉。</p>' : ''}`;
+      $('#mfa-off').addEventListener('click', () => mfaDisable(factors[0]));
+    } else {
+      box.innerHTML = `<p class="acct-note">還沒開。手機先裝一個驗證器 App（Google Authenticator、Microsoft Authenticator 都可以）。</p>
+        <button type="button" class="btn btn-primary btn-auto" id="mfa-on">開啟兩步驟驗證</button>`;
+      $('#mfa-on').addEventListener('click', mfaEnroll);
+    }
+  }
+  async function mfaEnroll() {
+    mfaError('');
+    const box = $('#mfa-state');
+    let enrolled;
+    try {
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: '幹部帳號', issuer: '政大學生會' });
+      if (error) throw error;
+      enrolled = data;
+    } catch (e) { mfaError('開啟失敗：' + (e.message || e)); return; }
+    box.innerHTML = `<p class="acct-note">1. 用驗證器 App 掃這個 QR code，或手動輸入下面那串金鑰。</p>
+      <img class="mfa-qr" alt="兩步驟驗證 QR code" src="${esc(enrolled.totp.qr_code)}">
+      <div class="mfa-secret">${esc(enrolled.totp.secret)}</div>
+      <p class="acct-note">2. 輸入 App 顯示的 6 碼，確認設定成功。</p>
+      <form id="mfa-form" novalidate>
+        <label class="field">6 位數驗證碼<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+        <div class="cd-btns"><button type="button" class="btn btn-ghost" id="mfa-cancel">取消</button><button type="submit" class="btn btn-primary btn-auto">確認開啟</button></div>
+      </form>`;
+    $('#mfa-code').focus();
+    $('#mfa-cancel').addEventListener('click', async () => { try { await sb.auth.mfa.unenroll({ factorId: enrolled.id }); } catch (_) { /* ignore */ } renderMfa(); });
+    $('#mfa-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = $('#mfa-code').value.replace(/\D/g, '');
+      if (code.length !== 6) { mfaError('驗證碼是 6 位數字'); return; }
+      const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+      try {
+        const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: enrolled.id, code });
+        if (error) { mfaError(/invalid|expired|not valid/i.test(error.message) ? '驗證碼不對或已過期，請看 App 上最新的那組' : error.message); return; }
+        await renderMfa();
+        renderHomeMfa();
+        const el = $('#acct-err'); el.textContent = '兩步驟驗證已開啟。下次用密碼登入會多問一次 6 碼。'; el.hidden = false; el.classList.add('ok');
+      } finally { btn.disabled = false; }
+    });
+  }
+  async function mfaDisable(factor) {
+    mfaError('');
+    const box = $('#mfa-state');
+    box.innerHTML = `<p class="acct-note">關閉前先輸入一次 App 上的 6 碼。</p>
+      <form id="mfa-form" novalidate>
+        <label class="field">6 位數驗證碼<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+        <div class="cd-btns"><button type="button" class="btn btn-ghost" id="mfa-cancel">取消</button><button type="submit" class="btn btn-primary btn-auto">確認關閉</button></div>
+      </form>`;
+    $('#mfa-code').focus();
+    $('#mfa-cancel').addEventListener('click', renderMfa);
+    $('#mfa-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = $('#mfa-code').value.replace(/\D/g, '');
+      if (code.length !== 6) { mfaError('驗證碼是 6 位數字'); return; }
+      const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+      try {
+        const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (!aal || aal.currentLevel !== 'aal2') {
+          const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+          if (error) { mfaError(/invalid|expired|not valid/i.test(error.message) ? '驗證碼不對或已過期' : error.message); return; }
+        }
+        const { error: uErr } = await sb.auth.mfa.unenroll({ factorId: factor.id });
+        if (uErr) { mfaError('關閉失敗：' + uErr.message); return; }
+        await renderMfa();
+        renderHomeMfa();
+      } finally { btn.disabled = false; }
+    });
+  }
+  // 首頁紅字：必須開但還沒開
+  async function renderHomeMfa() {
+    const el = $('#home-mfa');
+    el.hidden = true;
+    if (!me || !mustMfa()) return;
+    try {
+      const { data } = await sb.auth.mfa.listFactors();
+      const on = ((data && data.totp) || []).some((f) => f.status === 'verified');
+      if (!on) { el.innerHTML = '你是系統管理員，必須開啟兩步驟驗證。到 <a href="#" id="home-mfa-go">我的帳號</a> 開，大約 1 分鐘。'; el.hidden = false; $('#home-mfa-go').addEventListener('click', openAccount); }
+    } catch (_) { /* ignore */ }
+  }
+
   function openAccount(e) {
     if (e) e.preventDefault();
     accountPerm();
+    renderMfa();
     $('#acct-pw').value = ''; $('#acct-pw2').value = '';
     const el = $('#acct-err'); el.hidden = true; el.classList.remove('ok');
     show('view-account');
