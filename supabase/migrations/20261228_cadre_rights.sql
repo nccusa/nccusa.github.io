@@ -176,3 +176,33 @@ returns jsonb language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.cadre_row_json_by_id(uuid) from public, anon, authenticated;
 grant execute on function public.cadre_row_json_by_id(uuid), public.cadre_apply_rights(uuid) to service_role;
+
+-- 第 6 步（21:05）：報帳系統改部門、職位、姓名、狀態，都同步到名冊（值一樣就不動、不留紀錄）
+create or replace function public.cadre_sync_from_rb()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare d public.cadre_directory;
+begin
+  select * into d from public.cadre_directory where user_id = new.id;
+  if d.id is null then return new; end if;
+  if new.status is distinct from old.status then
+    if new.status = 'disabled' and d.status <> 'disabled' then
+      update public.cadre_directory set status = 'disabled', disabled_at = now(), disabled_reason = coalesce(new.disabled_reason, '報帳系統停用'), updated_at = now() where id = d.id;
+      insert into public.cadre_directory_log (directory_id, action, before, after, actor, actor_name)
+      values (d.id, 'sync_rb', jsonb_build_object('status', d.status), jsonb_build_object('status', 'disabled', 'reason', coalesce(new.disabled_reason, '報帳系統停用')), auth.uid(), '報帳系統同步');
+    elsif old.status = 'disabled' and new.status = 'active' and d.status = 'disabled' then
+      update public.cadre_directory set status = 'active', disabled_at = null, disabled_reason = null, updated_at = now() where id = d.id;
+      insert into public.cadre_directory_log (directory_id, action, before, after, actor, actor_name)
+      values (d.id, 'sync_rb', jsonb_build_object('status', 'disabled'), jsonb_build_object('status', 'active'), auth.uid(), '報帳系統同步');
+    end if;
+  end if;
+  if (new.department, new.position, new.full_name) is distinct from (d.department, d.position, d.full_name) then
+    update public.cadre_directory set department = new.department, position = new.position, full_name = new.full_name, updated_at = now() where id = d.id;
+    insert into public.cadre_directory_log (directory_id, action, before, after, actor, actor_name)
+    values (d.id, 'sync_rb', jsonb_build_object('department', d.department, 'position', d.position, 'full_name', d.full_name),
+            jsonb_build_object('department', new.department, 'position', new.position, 'full_name', new.full_name), auth.uid(), '報帳系統同步');
+  end if;
+  return new;
+end $$;
+drop trigger if exists cadre_sync_from_rb on public.rb_profiles;
+create trigger cadre_sync_from_rb after update of status, department, position, full_name on public.rb_profiles for each row execute function public.cadre_sync_from_rb();
+revoke execute on function public.cadre_sync_from_rb() from public, anon, authenticated;
