@@ -8,7 +8,7 @@
 //   官網內容：site_me()、site_load()（官網後台原本就在用的）；首頁照片直接讀現在線上的首頁
 // 櫥窗的排法存在登入帳號的 user_metadata（Supabase 帳號本來就有的欄位，不改資料庫結構），
 // 這台電腦另外留一份備份；兩邊都有時用比較新的那份。
-// 加人、停用帳號、換屆，還是在報帳系統「人員與權限」處理。
+// 加人、停用帳號、換屆，目前還是在報帳系統「人員與權限」處理（2026-12-28 起分段搬到這裡的「名冊」）。
 (function () {
   'use strict';
 
@@ -563,7 +563,7 @@
     const notice = $('#home-notice');
     notice.hidden = true;
     if (!p && !me.scarfRole) {
-      notice.innerHTML = `這個帳號（${esc(me.session.user.email)}）還沒有幹部資料。第一次使用請先到 <a href="/reimbursement/">報帳系統</a> 按「建立帳號」，等核准後再回來。`;
+      notice.innerHTML = `這個帳號（${esc(me.session.user.email)}）還沒有幹部資料。請聯絡會長或部長幫你開通，開通後再回來。`;
       notice.hidden = false;
     } else if (p && p.status === 'pending') {
       notice.textContent = '你的帳號還在等財務部核准，核准後這裡就會出現可以用的系統。';
