@@ -5,7 +5,7 @@
 // 第 2 步只改名冊本身；停用後鎖登入帳號、各系統連動、Google 自動開通，是第 3 到第 5 步。
 (function () {
   'use strict';
-  let sb, $, esc, back, me;
+  let sb, $, esc, back, me, apiUrl, apiKey;
   let rows = [];
 
   const DEPARTMENTS = ['會長', '副會長', '研學會', '秘書部', '財務部', '公關部', '權益部', '活動部',
@@ -40,6 +40,47 @@
     return data;
   }
 
+  // ---------- 開通（第 3 步，後端 cadre-api）----------
+  async function provision(ids) {
+    const { data } = await sb.auth.getSession();
+    const token = data && data.session && data.session.access_token;
+    if (!token) throw new Error('登入已失效，請重新登入');
+    let res;
+    try {
+      res = await fetch(apiUrl + '/functions/v1/cadre-api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: apiKey, Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ action: 'provision', ids }),
+      });
+    } catch (_) { throw new Error('連不上伺服器，請檢查網路後再試'); }
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || '開通失敗');
+    for (const x of d.results || []) {
+      const r = rows.find((y) => y.id === x.id);
+      if (r && x.ok && x.user_id) { r.user_id = x.user_id; if (!r.rb_role) { r.rb_role = 'member'; r.rb_status = 'active'; r.site_edit = r.department !== '學生議會'; } }
+    }
+    render();
+    return d;
+  }
+  function provisionSummary(d, names) {
+    const failed = (d.results || []).filter((x) => !x.ok);
+    const parts = [];
+    if (d.ok) parts.push(`開通 ${d.ok} 人`);
+    if (d.already) parts.push(`${d.already} 人本來就有帳號`);
+    if (failed.length) parts.push(`${failed.length} 人失敗：` + failed.map((x) => `${names[x.id] || ''}（${x.error}）`).join('；'));
+    return parts.join('，');
+  }
+  async function provisionRows(list) {
+    const todo = list.filter((r) => !r.user_id && r.status !== 'disabled');
+    if (!todo.length) return;
+    const names = Object.fromEntries(todo.map((r) => [r.id, r.full_name]));
+    try {
+      const d = await provision(todo.map((r) => r.id));
+      const failed = (d.results || []).filter((x) => !x.ok);
+      if (failed.length) err(provisionSummary(d, names)); else toast(provisionSummary(d, names) + '。學校 Google 直接登入；一般信箱的人用「忘記密碼」設密碼');
+    } catch (e) { err('開通失敗：' + errMsg(e)); }
+  }
+
   // ---------- 列表 ----------
   function systems(r) {
     const out = [];
@@ -62,6 +103,7 @@
       <div class="cd-sys">${systems(r).map((s) => `<span>${esc(s)}</span>`).join('')}</div>
       <div class="cd-st"><span class="tag tag-${stCls}">${esc(stLabel)}</span>${r.status === 'disabled' && r.disabled_reason ? `<small>${esc(r.disabled_reason)}</small>` : ''}</div>
       <div class="cd-acts">
+        ${!r.user_id && r.status !== 'disabled' ? '<button type="button" class="tb tb-go" data-act="provision">開通</button>' : ''}
         <button type="button" class="tb" data-act="edit">編輯</button>
         <button type="button" class="tb" data-act="status">狀態</button>
         <button type="button" class="tb" data-act="log">紀錄</button>
@@ -115,7 +157,7 @@
       <label class="field">信箱<input name="email" type="email" inputmode="email" autocomplete="off" required value="${v('email')}"><small>學校 Google 要用 學號@g.nccu.edu.tw。已經有帳號的人，信箱要和登入帳號一樣。</small></label>
       <div class="cd-grid">
         <label class="field">部門<select name="department" required><option value="">選部門</option>${DEPARTMENTS.map((d) => `<option${d === dept ? ' selected' : ''}>${d}</option>`).join('')}</select></label>
-        <label class="field">職位<select name="position" required>${positionsOf(dept).map((p) => `<option${r && p === r.position ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+        <label class="field">職位<select name="position" required>${positionsOf(dept).map((p) => `<option${(r ? p === r.position : p === '部員') ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
         <label class="field">屆<input name="term" type="number" min="1" max="99" required value="${r ? v('term') : '27'}"></label>
       </div>
       <fieldset class="cd-fs"><legend>登入方式</legend>
@@ -135,7 +177,7 @@
     const d = openDialog(formHTML(r));
     const f = d.querySelector('form');
     const dept = f.elements.department, pos = f.elements.position;
-    dept.addEventListener('change', () => { pos.innerHTML = positionsOf(dept.value).map((p) => `<option>${p}</option>`).join(''); });
+    dept.addEventListener('change', () => { const ps = positionsOf(dept.value); pos.innerHTML = ps.map((p) => `<option${p === '部員' ? ' selected' : ''}>${p}</option>`).join(''); });
     f.elements.external.addEventListener('change', () => { d.querySelector('.cd-ext').hidden = !f.elements.external.checked; });
     d.querySelector('[data-close]').addEventListener('click', closeDialog);
     f.addEventListener('submit', async (e) => {
@@ -160,6 +202,7 @@
         if (i >= 0) rows[i] = saved; else rows.unshift(saved);
         closeDialog(); render();
         toast(p.id ? '已儲存' : `已把 ${saved.full_name} 加進名冊`);
+        if (!p.id) await provisionRows([saved]);
       } catch (e2) {
         ferr.textContent = errMsg(e2); ferr.hidden = false;
       } finally { btn.disabled = false; }
@@ -305,13 +348,14 @@
           ferr.innerHTML = `加入了 ${res.ok} 人，${failed.length} 人失敗：<br>${failed.map((x) => `第 ${x.i} 行（${esc(good[x.i - 1].full_name)}）：${esc(x.error)}`).join('<br>')}`;
           ferr.hidden = false; submit.textContent = '加入'; 
         } else { d.classList.remove('wide'); closeDialog(); toast(`已加入 ${res.ok} 人`); }
+        await provisionRows(res.results.filter((x) => x.ok && x.row).map((x) => rows.find((r) => r.id === x.row.id)).filter(Boolean));
       } catch (e2) { ferr.textContent = errMsg(e2); ferr.hidden = false; submit.disabled = false; submit.textContent = '加入'; }
     });
   }
 
   // ---------- 進出 ----------
   function init(o) {
-    sb = o.sb; $ = o.$; esc = o.esc; back = o.back;
+    sb = o.sb; $ = o.$; esc = o.esc; back = o.back; apiUrl = o.apiUrl; apiKey = o.apiKey;
     $('#cd-q').addEventListener('input', render);
     $('#cd-add').addEventListener('click', () => openForm(null));
     $('#cd-bulk').addEventListener('click', openBulk);
@@ -319,7 +363,8 @@
     $('#cd-list').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-act]'); if (!btn) return;
       const row = e.target.closest('.cd-row'); const r = rows.find((x) => x.id === row.dataset.id); if (!r) return;
-      if (btn.dataset.act === 'edit') openForm(r);
+      if (btn.dataset.act === 'provision') { btn.disabled = true; provisionRows([r]).finally(() => { btn.disabled = false; }); }
+      else if (btn.dataset.act === 'edit') openForm(r);
       else if (btn.dataset.act === 'status') openStatus(r);
       else openLog(r);
     });

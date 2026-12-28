@@ -783,7 +783,7 @@
   async function boot() {
     $('#login-form').addEventListener('submit', onLogin);
     if (window.NccusaCadre) {
-      window.NccusaCadre.init({ sb, $, esc, back: () => renderHome() });
+      window.NccusaCadre.init({ sb, $, esc, back: () => renderHome(), apiUrl: SUPABASE_URL, apiKey: SUPABASE_KEY });
       $('#cadre-open').addEventListener('click', () => { show('view-cadre'); window.NccusaCadre.open(me); });
     }
     $('#reset-open').addEventListener('click', openReset);
