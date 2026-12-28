@@ -257,6 +257,10 @@ label.field small{display:block; margin-top:6px; color:var(--ink-2); font-size:1
 .cd-prev table{width:100%; border-collapse:collapse; font-size:13.5px} .cd-prev th,.cd-prev td{padding:6px 8px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:top} .cd-prev th{background:var(--paper-2); position:sticky; top:0}
 .cd-prev tr.bad td{background:var(--st-bad-bg)} .cd-prev tr.bad td.why{color:var(--st-bad); font-weight:700}
 #cd-dlg.wide{width:min(820px, calc(100vw - 24px))}
+.acct-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px} .acct-card h2{font-size:19px; margin:0 0 6px}
+.acct-dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:8px 14px; font-size:15px} .acct-dl dt{color:var(--ink-2); font-weight:700} .acct-dl dd{margin:0} .acct-dl dd small{display:block; color:var(--ink-3); font-size:13px}
+.acct-note{margin:14px 0 0; color:var(--ink-3); font-size:13.5px}
+@media (max-width:760px){ .acct-grid{grid-template-columns:1fr} }
 .cd-log{list-style:none; margin:0; padding:0} .cd-log li{padding:10px 0; border-top:1px solid var(--rule); font-size:14px} .cd-log time{color:var(--ink-3); margin-right:8px} .cd-log div span{display:block; color:var(--ink-2)}
 #cd-toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px); background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:22px; font-size:15px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:50}
 #cd-toast.on{opacity:1; transform:translate(-50%, 0)}
@@ -375,6 +379,7 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
   <a class="brand" href="/"><span class="mark" aria-hidden="true"></span><span class="brand-long">國立政治大學學生會</span><span class="brand-short">政大學生會</span></a>
   <nav class="top-acts" aria-label="幹部入口">
     <a class="top-link" href="/">回官網<span aria-hidden="true">&nbsp;↗</span></a>
+    <button id="account-open" class="top-btn" type="button" hidden>我的帳號</button>
     <button id="cadre-open" class="top-btn" type="button" hidden>名冊</button>
     <button id="edit-toggle" class="top-btn" type="button" aria-pressed="false" aria-controls="wins" hidden>編輯櫥窗</button>
     <button id="logout" class="top-btn out" type="button" hidden>登出</button>
@@ -455,6 +460,29 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
   </section>
   <dialog id="cd-dlg" aria-label="幹部名冊"></dialog>
 
+  <!-- 我的帳號：三個系統的身分、改密碼（2026-12-28 帳號改造第 4 步） -->
+  <section id="view-account" hidden>
+    <div class="cd-head"><h1>我的帳號</h1><div class="cd-tools"><a href="#" id="account-back" class="top-link">回櫥窗</a></div></div>
+    <div class="acct-grid">
+      <div class="card acct-card">
+        <h2>我在各系統的身分</h2>
+        <p class="lead">同一組幹部帳號，三個後台各自有自己的權限。要調整請找各系統的管理員。</p>
+        <dl id="acct-perm" class="acct-dl"></dl>
+      </div>
+      <div class="card acct-card">
+        <h2>修改密碼</h2>
+        <p class="lead">改好以後報帳系統、預購後台、官網後台和這裡都用新的。用 Google 登入的人可以不設密碼。</p>
+        <p id="acct-err" class="err" role="alert" hidden></p>
+        <form id="acct-form" novalidate>
+          <label class="field">新密碼<input id="acct-pw" type="password" autocomplete="new-password" maxlength="72" required><small>至少 10 個字元，不能全是數字。用一句自己記得住的話最好記。</small></label>
+          <label class="field">再輸入一次<input id="acct-pw2" type="password" autocomplete="new-password" maxlength="72" required></label>
+          <button id="acct-save" class="btn btn-primary" type="submit">更新密碼</button>
+        </form>
+        <p class="acct-note">兩步驟驗證之後會放在這裡（帳號改造第 7 步）。</p>
+      </div>
+    </div>
+  </section>
+
   <section id="view-home" hidden>
     <div class="hello">
       <div>
@@ -482,6 +510,6 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
 <script src="/assets/google-login.js?v=20261210a"></script>
 <script src="/assets/login-captcha.js?v=20261227a"></script>
 <script src="/admin/cadre.js?v=20261228c"></script>
-<script src="/admin/admin.js?v=20261228c"></script>
+<script src="/admin/admin.js?v=20261228d"></script>
 </body>
 </html>

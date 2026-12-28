@@ -533,10 +533,11 @@
 
   // ---------- 畫面 ----------
   function show(view) {
-    for (const id of ['view-loading', 'view-login', 'view-home', 'view-reset', 'view-cadre']) $('#' + id).hidden = id !== view;
+    for (const id of ['view-loading', 'view-login', 'view-home', 'view-reset', 'view-cadre', 'view-account']) $('#' + id).hidden = id !== view;
     const home = view === 'view-home';
-    $('#logout').hidden = !home && view !== 'view-cadre';
+    $('#logout').hidden = !home && view !== 'view-cadre' && view !== 'view-account';
     $('#cadre-open').hidden = !home || !(me && me.cadre);
+    $('#account-open').hidden = !home;
     $('#edit-toggle').hidden = !home || !visibleIds().length;
   }
 
@@ -684,6 +685,49 @@
     }
   }
 
+  // ---------- 我的帳號：各系統身分、改密碼（2026-12-28 帳號改造第 4 步） ----------
+  const RB_ROLE = { member: '一般成員', accountant: '會計', finance: '審核撥款', admin: '系統管理員' };
+  const GS_ROLE = { admin: '系統管理員', finance: '對帳', scanner: '現場領取' };
+  function accountPerm() {
+    const p = me.profile;
+    const ids = (me.session.user.identities || []).map((i) => i.provider);
+    const login = [ids.includes('google') ? 'Google' : '', ids.includes('email') ? '信箱＋密碼' : ''].filter(Boolean).join('、') || '信箱＋密碼';
+    const rows = [
+      ['姓名', p ? `${esc(p.full_name)}<small>${esc(p.department)}${p.position && p.position !== p.department ? '・' + esc(p.position) : ''}</small>` : esc(me.session.user.email)],
+      ['登入方式', `${esc(login)}<small>${esc(me.session.user.email)}</small>`],
+      ['報帳系統', p ? (p.status === 'active' ? esc(RB_ROLE[p.role] || p.role) : p.status === 'pending' ? '等財務部核准' : '已停用') : '沒有'],
+      ['預購系統', me.scarfRole ? esc(GS_ROLE[me.scarfRole] || me.scarfRole) : '沒有'],
+      ['官網後台', p && p.status === 'active' ? (['會長', '副會長'].includes(p.department) ? '編輯、發布' : p.department === '學生議會' ? '沒有' : '編輯') : '沒有'],
+    ];
+    $('#acct-perm').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  }
+  function openAccount(e) {
+    if (e) e.preventDefault();
+    accountPerm();
+    $('#acct-pw').value = ''; $('#acct-pw2').value = '';
+    const el = $('#acct-err'); el.hidden = true; el.classList.remove('ok');
+    show('view-account');
+  }
+  async function onAccountSave(e) {
+    e.preventDefault();
+    const el = $('#acct-err'); el.hidden = true; el.classList.remove('ok');
+    const pw = $('#acct-pw').value;
+    const fail = (m) => { el.textContent = m; el.hidden = false; };
+    if (pwProblem(pw)) return fail(pwProblem(pw));
+    if (pw !== $('#acct-pw2').value) return fail('兩次輸入的密碼不一樣');
+    const btn = $('#acct-save'); btn.disabled = true; btn.textContent = '更新中…';
+    try {
+      const { error } = await sb.auth.updateUser({ password: pw });
+      if (error) {
+        if (/different from the old/i.test(error.message)) return fail('新密碼不能和舊密碼一樣');
+        if (/reauthenticat|recent/i.test(error.message)) return fail('為了安全，請先登出再用密碼登入一次，再來改密碼');
+        return fail('密碼更新失敗：' + error.message);
+      }
+      $('#acct-pw').value = ''; $('#acct-pw2').value = '';
+      el.textContent = '密碼已更新。三個後台都用這組新密碼。'; el.hidden = false; el.classList.add('ok');
+    } finally { btn.disabled = false; btn.textContent = '更新密碼'; }
+  }
+
   // ---------- 忘記密碼（2026-12-28 從報帳系統搬過來，後端同一支 rb-api） ----------
   const RB_API = SUPABASE_URL + '/functions/v1/rb-api';
   async function rbApi(action, payload) {
@@ -787,6 +831,9 @@
       $('#cadre-open').addEventListener('click', () => { show('view-cadre'); window.NccusaCadre.open(me); });
     }
     $('#reset-open').addEventListener('click', openReset);
+    $('#account-open').addEventListener('click', openAccount);
+    $('#account-back').addEventListener('click', (e) => { e.preventDefault(); renderHome(); });
+    $('#acct-form').addEventListener('submit', onAccountSave);
     $('#reset-back').addEventListener('click', (e) => { e.preventDefault(); showLogin(''); });
     $('#reset-form1').addEventListener('submit', onResetSend);
     $('#reset-form2').addEventListener('submit', onResetConfirm);
