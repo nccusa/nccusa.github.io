@@ -7,6 +7,8 @@
   'use strict';
   let sb, $, esc, back, me, apiUrl, apiKey;
   let rows = [];
+  let canAppoint = false;
+  const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);   // 臺灣日期
 
   const DEPARTMENTS = ['會長', '副會長', '研學會', '秘書部', '財務部', '公關部', '權益部', '活動部',
     '學術部', '社團部', '國際事務部', '會計單位', '選委會', '學生議會', '評委會'];
@@ -41,7 +43,7 @@
   }
 
   // ---------- 開通（第 3 步，後端 cadre-api）----------
-  async function provision(ids) {
+  async function api(action, payload) {
     const { data } = await sb.auth.getSession();
     const token = data && data.session && data.session.access_token;
     if (!token) throw new Error('登入已失效，請重新登入');
@@ -50,11 +52,15 @@
       res = await fetch(apiUrl + '/functions/v1/cadre-api', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: apiKey, Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ action: 'provision', ids }),
+        body: JSON.stringify({ action, ...payload }),
       });
     } catch (_) { throw new Error('連不上伺服器，請檢查網路後再試'); }
     const d = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(d.error || '開通失敗');
+    if (!res.ok) throw new Error(d.error || '操作失敗');
+    return d;
+  }
+  async function provision(ids) {
+    const d = await api('provision', { ids });
     for (const x of d.results || []) {
       const r = rows.find((y) => y.id === x.id);
       if (r && x.ok && x.user_id) { r.user_id = x.user_id; if (!r.rb_role) { r.rb_role = 'member'; r.rb_status = 'active'; r.site_edit = r.department !== '學生議會'; } }
@@ -94,11 +100,12 @@
 
   function rowHTML(r) {
     const [stLabel, stCls] = STATUS[r.status] || [r.status, 'info'];
-    return `<div class="cd-row" data-id="${esc(r.id)}">
+    const expired = r.expires_on && r.expires_on < today() && r.status !== 'disabled';
+    return `<div class="cd-row${expired ? ' expired' : ''}" data-id="${esc(r.id)}">
       <div class="cd-main">
         <div class="cd-name">${esc(r.full_name)}${r.external ? '<span class="tag tag-wait">校外</span>' : ''}${r.is_director_admin ? '<span class="tag tag-info">名冊管理員</span>' : ''}${r.user_id === me.session.user.id ? '<span class="cd-me">你自己</span>' : ''}</div>
         <div class="cd-sub">第 ${esc(r.term)} 屆・${esc(r.department)}${r.department === r.position ? '' : '・' + esc(r.position)}</div>
-        <div class="cd-sub">${esc(r.email)}・${esc(KIND[r.login_kind] || r.login_kind)}${r.expires_on ? `・${esc(r.expires_on)} 到期` : ''}</div>
+        <div class="cd-sub">${esc(r.email)}・${esc(KIND[r.login_kind] || r.login_kind)}${r.expires_on ? `・${esc(r.expires_on)} 到期` : ''}</div>${expired ? '<div class="cd-sub cd-warn">已經過了到期日，請決定要延長還是停用</div>' : ''}
       </div>
       <div class="cd-sys">${systems(r).map((s) => `<span>${esc(s)}</span>`).join('')}</div>
       <div class="cd-st"><span class="tag tag-${stCls}">${esc(stLabel)}</span>${r.status === 'disabled' && r.disabled_reason ? `<small>${esc(r.disabled_reason)}</small>` : ''}</div>
@@ -107,6 +114,7 @@
         <button type="button" class="tb" data-act="edit">編輯</button>
         <button type="button" class="tb" data-act="status">狀態</button>
         <button type="button" class="tb" data-act="log">紀錄</button>
+        ${canAppoint && r.user_id && r.status === 'active' && r.user_id !== me.session.user.id ? `<button type="button" class="tb" data-act="appoint">${r.is_director_admin ? '取消管理員' : '設為管理員'}</button>` : ''}
       </div>
     </div>`;
   }
@@ -126,6 +134,7 @@
     try {
       const d = await rpc('cadre_list');
       rows = d.rows || [];
+      canAppoint = d.can_appoint === true;
       render();
     } catch (e) {
       rows = [];
@@ -154,7 +163,7 @@
       <p class="err cd-ferr" role="alert" hidden></p>
       <input type="hidden" name="id" value="${v('id')}">
       <label class="field">姓名<input name="full_name" maxlength="30" required value="${v('full_name')}"></label>
-      <label class="field">信箱<input name="email" type="email" inputmode="email" autocomplete="off" required value="${v('email')}"><small>學校 Google 要用 學號@g.nccu.edu.tw。已經有帳號的人，信箱要和登入帳號一樣。</small></label>
+      <label class="field">信箱<input name="email" type="email" inputmode="email" autocomplete="off" required value="${v('email')}"${r && r.user_id ? ' readonly' : ''}><small>${r && r.user_id ? '已經開通的人不能改信箱；要換信箱請先停用，再用新信箱加一筆。' : '學校 Google 要用 學號@g.nccu.edu.tw。已經有帳號的人，信箱要和登入帳號一樣。'}</small></label>
       <div class="cd-grid">
         <label class="field">部門<select name="department" required><option value="">選部門</option>${DEPARTMENTS.map((d) => `<option${d === dept ? ' selected' : ''}>${d}</option>`).join('')}</select></label>
         <label class="field">職位<select name="position" required>${positionsOf(dept).map((p) => `<option${(r ? p === r.position : p === '部員') ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
@@ -211,7 +220,7 @@
 
   function openStatus(r) {
     const d = openDialog(`<h2>${esc(r.full_name)} 的狀態</h2>
-      <p class="lead">第 2 步只改名冊。停用後鎖住登入帳號、三個系統一起失效，是第 5 步上線後才會連動；在那之前要停用登入，還是到報帳系統「人員與權限」做。</p>
+      <p class="lead">停用會鎖住登入帳號，報帳、預購、官網後台一起登不進去。交接中登入照常，報帳系統的管理角色會降成一般成員、預購人員表會移除。改回使用中會全部解開。</p>
       <p class="err cd-ferr" role="alert" hidden></p>
       ${Object.entries(STATUS).map(([k, [label]]) => `<label class="check"><input type="radio" name="status" value="${k}"${r.status === k ? ' checked' : ''}><span>${label}<small>${k === 'active' ? '現任幹部' : k === 'handover' ? '任期已過，報帳和核銷還沒結清，不能做管理操作' : '離任，之後鎖登入'}</small></span></label>`).join('')}
       <label class="field">原因<input name="reason" maxlength="200" value="${esc(r.disabled_reason || '')}"><small>停用一定要寫</small></label>
@@ -224,15 +233,22 @@
       if (f.elements.status.value === 'disabled' && !f.elements.reason.value.trim()) { ferr.textContent = '停用要寫原因'; ferr.hidden = false; f.elements.reason.focus(); return; }
       const btn = f.querySelector('[type=submit]'); btn.disabled = true;
       try {
-        const saved = await rpc('cadre_set_status', { p_id: r.id, p_status: f.elements.status.value, p_reason: f.elements.reason.value.trim() || null });
+        const d = await api('set_status', { id: r.id, status: f.elements.status.value, reason: f.elements.reason.value.trim() });
+        const saved = d.row;
         const i = rows.findIndex((x) => x.id === saved.id); if (i >= 0) rows[i] = saved;
-        closeDialog(); render(); toast('狀態已更新');
+        closeDialog(); render();
+        const bad = (d.notes || []).filter((n) => /沒有/.test(n));
+        if (bad.length) err('狀態已更新，但有地方沒連動：' + bad.join('；')); else toast('狀態已更新' + (d.notes && d.notes.length ? '：' + d.notes.join('，') : ''));
       } catch (e2) { ferr.textContent = errMsg(e2); ferr.hidden = false; } finally { btn.disabled = false; }
     });
   }
 
   function diffHTML(entry) {
     const b = entry.before || {}, a = entry.after || {};
+    if (entry.action === 'provision') return `<span>開通登入帳號${a.created_login ? '（新建）' : '（接上原有的報帳帳號）'}</span>`;
+    if (entry.action === 'rights') return (a.changes || []).map((c) => `<span>${esc(c.system)}：${esc(c.note || `${labelRole(c.system, c.from)} → ${labelRole(c.system, c.to)}`)}</span>`).join('') || '<span>角色沒有變</span>';
+    if (entry.action === 'sync_rb') return `<span>報帳系統那邊改了狀態，名冊跟著變：${esc(labelOf('status', String(b.status || '')))} → ${esc(labelOf('status', String(a.status || '')))}${a.reason ? '（' + esc(a.reason) + '）' : ''}</span>`;
+    if (entry.action === 'director_admin') return `<span>名冊管理員：${a.is_director_admin ? '指定' : '取消'}</span>`;
     if (entry.action === 'create' || entry.action === 'import') return `<span>${entry.action === 'import' ? '從報帳名冊匯入' : '新增'}：${esc(a.full_name)}，${esc(a.department)}${a.position && a.position !== a.department ? '・' + esc(a.position) : ''}，${esc(a.email)}</span>`;
     const parts = [];
     for (const k of Object.keys(FIELD)) {
@@ -241,6 +257,7 @@
     }
     return parts.length ? parts.map((p) => `<span>${p}</span>`).join('') : '<span>沒有改到內容</span>';
   }
+  function labelRole(system, v) { return system === '報帳' ? (RB[v] || v) : system === '預購' ? (GS[v] || v) : v; }
   function labelOf(k, v) {
     if (k === 'status') return (STATUS[v] || [v])[0];
     if (k === 'login_kind') return KIND[v] || v;
@@ -364,6 +381,10 @@
       const btn = e.target.closest('button[data-act]'); if (!btn) return;
       const row = e.target.closest('.cd-row'); const r = rows.find((x) => x.id === row.dataset.id); if (!r) return;
       if (btn.dataset.act === 'provision') { btn.disabled = true; provisionRows([r]).finally(() => { btn.disabled = false; }); }
+      else if (btn.dataset.act === 'appoint') {
+        btn.disabled = true;
+        rpc('cadre_set_director_admin', { p_id: r.id, p_on: !r.is_director_admin }).then((saved) => { const i = rows.findIndex((x) => x.id === saved.id); if (i >= 0) rows[i] = saved; render(); toast(saved.is_director_admin ? `${saved.full_name} 現在是名冊管理員` : `已取消 ${saved.full_name} 的名冊管理員`); }).catch((e2) => { err(errMsg(e2)); btn.disabled = false; });
+      }
       else if (btn.dataset.act === 'edit') openForm(r);
       else if (btn.dataset.act === 'status') openStatus(r);
       else openLog(r);

@@ -1,5 +1,5 @@
 // 政大學生會 幹部入口：幹部名冊的後端（2026-12-28，帳號改造第 3 步）
-// 只做一件事：把名冊裡還沒有登入帳號的人「開通」。
+// 兩件事：把名冊裡還沒有登入帳號的人「開通」；改名冊狀態並連動登入帳號（第 5 步，2026-12-28 20:40）。
 //   - 建立登入帳號（Supabase Auth，信箱已驗證、隨機密碼，本人不會知道密碼）
 //   - 在報帳名冊 rb_profiles 加一列（status active、role member），現有的三個後台就認得他
 //   - 把登入帳號接回名冊 cadre_directory.user_id
@@ -113,7 +113,65 @@ async function provisionOne(caller: Caller, row: Row): Promise<{ id: string; ok:
     actor: caller.id, action: "cadre_provision", entity: "rb_profiles", entity_id: userId,
     detail: { name: row.full_name, email: row.email, department: row.department, position: row.position, created_login: created },
   });
+  // 正副會長開通就直接給管理員（第 5 步）
+  await db.rpc("cadre_apply_rights", { p_id: row.id });
   return { id: row.id, ok: true, user_id: userId };
+}
+
+const BAN_FOREVER = "876000h";
+
+// action: "set_status"，id、status（active／handover／disabled）、reason
+// 停用：鎖登入帳號（三個後台一起失效）＋報帳名冊標停用；改回使用中：解鎖＋報帳名冊啟用；交接中：登入照常，管理角色由 cadre_apply_rights 拿掉
+async function setStatus(req: Request, body: Record<string, unknown>) {
+  const caller = await requireManager(req);
+  const id = typeof body.id === "string" ? body.id : "";
+  const status = typeof body.status === "string" ? body.status : "";
+  const reason = typeof body.reason === "string" ? body.reason.normalize("NFKC").replace(/\s+/g, " ").trim().slice(0, 200) : "";
+  if (!["active", "handover", "disabled"].includes(status)) throw new AppError("狀態不對");
+  if (/[<>]/.test(reason)) throw new AppError("原因不能包含 < 或 >");
+  const { data: row, error } = await db.from("cadre_directory").select("*").eq("id", id).maybeSingle();
+  if (error || !row) throw new AppError("找不到這筆名冊", 404);
+  if (row.user_id === caller.id && status !== "active") throw new AppError("不能停用自己");
+  if (status === "disabled" && !reason) throw new AppError("停用要寫原因");
+
+  const now = new Date().toISOString();
+  const { data: updated, error: uErr } = await db.from("cadre_directory").update({
+    status,
+    disabled_at: status === "disabled" ? now : null,
+    disabled_reason: status === "disabled" ? reason : null,
+    updated_by: caller.id, updated_at: now,
+  }).eq("id", id).select("*").single();
+  if (uErr || !updated) throw new AppError("更新名冊失敗：" + (uErr?.message ?? ""), 500);
+  await db.from("cadre_directory_log").insert({
+    directory_id: id, action: "status", before: row, after: updated, actor: caller.id, actor_name: caller.name,
+  });
+
+  const notes: string[] = [];
+  if (row.user_id) {
+    if (status === "disabled") {
+      const { error: bErr } = await db.auth.admin.updateUserById(row.user_id, { ban_duration: BAN_FOREVER });
+      if (bErr) notes.push("登入帳號沒有鎖住：" + bErr.message); else notes.push("登入帳號已鎖住");
+      const { error: pErr } = await db.from("rb_profiles").update({ status: "disabled", disabled_at: now, disabled_reason: reason }).eq("id", row.user_id).neq("status", "disabled");
+      if (pErr) notes.push("報帳名冊沒有標停用：" + pErr.message);
+    } else {
+      const { error: bErr } = await db.auth.admin.updateUserById(row.user_id, { ban_duration: "none" });
+      if (bErr) notes.push("登入帳號沒有解鎖：" + bErr.message); else if (row.status === "disabled") notes.push("登入帳號已解鎖");
+      if (row.status === "disabled") {
+        const { error: pErr } = await db.from("rb_profiles").update({ status: "active", disabled_at: null, disabled_reason: null, approved_by: caller.id, approved_at: now }).eq("id", row.user_id).eq("status", "disabled");
+        if (pErr) notes.push("報帳名冊沒有重新啟用：" + (pErr.message.includes("名額") ? pErr.message : pErr.message));
+      }
+    }
+    await db.from("rb_audit_log").insert({
+      actor: caller.id, action: "cadre_status", entity: "rb_profiles", entity_id: row.user_id,
+      detail: { name: row.full_name, from: row.status, to: status, reason: reason || null, notes },
+    });
+    const { data: changes } = await db.rpc("cadre_apply_rights", { p_id: id });
+    for (const c of (changes ?? []) as Array<{ system: string; from: string; to: string; note?: string }>) {
+      notes.push(c.note ? `${c.system}：${c.note}` : `${c.system}角色 ${c.from} → ${c.to}`);
+    }
+  }
+  const { data: fresh } = await db.rpc("cadre_row_json_by_id", { p_id: id });
+  return { ok: true, row: fresh ?? updated, notes };
 }
 
 // action: "provision"，ids: 名冊 id 陣列（最多 200）；ids 空的話＝所有還沒開通、狀態不是停用的人
@@ -141,6 +199,7 @@ Deno.serve(async (req: Request) => {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     switch (String(body.action ?? "")) {
       case "provision": return json(await provision(req, body));
+      case "set_status": return json(await setStatus(req, body));
       default: return json({ error: "未知的操作" }, 400);
     }
   } catch (e) {
