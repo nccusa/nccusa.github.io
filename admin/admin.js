@@ -533,7 +533,7 @@
 
   // ---------- 畫面 ----------
   function show(view) {
-    for (const id of ['view-loading', 'view-login', 'view-home']) $('#' + id).hidden = id !== view;
+    for (const id of ['view-loading', 'view-login', 'view-home', 'view-reset']) $('#' + id).hidden = id !== view;
     const home = view === 'view-home';
     $('#logout').hidden = !home;
     $('#edit-toggle').hidden = !home || !visibleIds().length;
@@ -619,6 +619,7 @@
     const el = $('#login-err');
     el.textContent = msg || '';
     el.hidden = !msg;
+    el.classList.remove('ok');
   }
 
   function showLogin(msg) {
@@ -680,6 +681,94 @@
     }
   }
 
+  // ---------- 忘記密碼（2026-12-28 從報帳系統搬過來，後端同一支 rb-api） ----------
+  const RB_API = SUPABASE_URL + '/functions/v1/rb-api';
+  async function rbApi(action, payload) {
+    let res;
+    try {
+      res = await fetch(RB_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+        body: JSON.stringify({ action, ...payload }),
+      });
+    } catch (_) { throw new Error('連不上伺服器，請檢查網路後再試'); }
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || '系統發生錯誤，請稍後再試');
+    return d;
+  }
+  // 新密碼的規則，和報帳系統 app.js、後端 rb-api 的 checkPassword 一樣
+  function pwProblem(pw) {
+    if (pw.length < 10) return '密碼至少需要 10 個字元';
+    if (pw.length > 72) return '密碼最多 72 個字元';
+    if (/^\d+$/.test(pw)) return '密碼不能全部是數字，請加上英文字母';
+    return '';
+  }
+  function resetError(which, msg) {
+    const el = $(which);
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  let resetEmail = '';
+  function openReset(e) {
+    if (e) e.preventDefault();
+    resetEmail = '';
+    $('#reset-email').value = $('#login-email').value.trim();
+    $('#reset-code').value = ''; $('#reset-pw').value = ''; $('#reset-pw2').value = '';
+    resetError('#reset-err', ''); resetError('#reset-err2', '');
+    $('#reset-step1').hidden = false; $('#reset-step2').hidden = true;
+    show('view-reset');
+    if (window.NccusaLoginCaptcha) window.NccusaLoginCaptcha.mount($('#reset-captcha'));
+    $('#reset-email').focus();
+  }
+  async function onResetSend(e) {
+    e.preventDefault();
+    resetError('#reset-err', '');
+    const email = $('#reset-email').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { resetError('#reset-err', '請填正確的信箱'); return; }
+    const btn = $('#reset-send');
+    btn.disabled = true; btn.textContent = '寄送中…';
+    const cap = window.NccusaLoginCaptcha;
+    try {
+      const captchaToken = cap ? await cap.token() : undefined;
+      let r;
+      try { r = await rbApi('reset-request', { email, captchaToken }); } finally { if (cap) cap.reset(); }   // 一個驗證碼只能用一次
+      resetEmail = email;
+      $('#reset-sent-to').textContent = email;
+      $('#reset-step1').hidden = true; $('#reset-step2').hidden = false;
+      $('#reset-code').focus();
+      void r;
+    } catch (err) {
+      resetError('#reset-err', cap && cap.isError(err.message) ? cap.MSG : err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '寄驗證碼';
+    }
+  }
+  async function onResetConfirm(e) {
+    e.preventDefault();
+    resetError('#reset-err2', '');
+    const code = $('#reset-code').value.normalize('NFKC').replace(/\s/g, '');
+    const pw = $('#reset-pw').value;
+    if (!/^\d{6}$/.test(code)) { resetError('#reset-err2', '驗證碼是 6 位數字'); $('#reset-code').focus(); return; }
+    if (pwProblem(pw)) { resetError('#reset-err2', pwProblem(pw)); $('#reset-pw').focus(); return; }
+    if (pw !== $('#reset-pw2').value) { resetError('#reset-err2', '兩次輸入的密碼不一樣'); $('#reset-pw2').focus(); return; }
+    const btn = $('#reset-confirm');
+    btn.disabled = true; btn.textContent = '更新中…';
+    try {
+      await rbApi('reset-confirm', { email: resetEmail, code, newPassword: pw });
+      $('#login-email').value = resetEmail;
+      $('#login-password').value = '';
+      showLogin('');
+      const el = $('#login-err');
+      el.textContent = '密碼已更新，請用新密碼登入。三個後台都用這組。';
+      el.hidden = false; el.classList.add('ok');
+      $('#login-password').focus();
+    } catch (err) {
+      resetError('#reset-err2', err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '更新密碼';
+    }
+  }
+
   async function logout() {
     try { await sb.auth.signOut(); } catch (_) { /* 網路斷了也照樣清掉本機的登入狀態 */ }
     authStorage.removeItem(AUTH_KEY);
@@ -690,6 +779,10 @@
   // ---------- 開始 ----------
   async function boot() {
     $('#login-form').addEventListener('submit', onLogin);
+    $('#reset-open').addEventListener('click', openReset);
+    $('#reset-back').addEventListener('click', (e) => { e.preventDefault(); showLogin(''); });
+    $('#reset-form1').addEventListener('submit', onResetSend);
+    $('#reset-form2').addEventListener('submit', onResetConfirm);
     $('#login-public').addEventListener('change', refreshGoogle);
     $('#logout').addEventListener('click', logout);
     bindEditing();

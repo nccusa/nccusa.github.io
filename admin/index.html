@@ -79,6 +79,7 @@ main{flex:1; width:100%; max-width:1180px; margin:0 auto; padding:4px clamp(16px
 label.field{display:block; margin:0 0 14px; font-size:15px; font-weight:700}
 label.field input{display:block; width:100%; margin-top:6px; height:48px; padding:0 14px; font:inherit; font-weight:500; font-size:16px; color:var(--ink); background:var(--white); border:1px solid var(--rule-2); border-radius:6px; outline:none}
 label.field input:focus{border-color:var(--ink); box-shadow:0 0 0 3px var(--ink-ring)}
+label.field small{display:block; margin-top:6px; color:var(--ink-2); font-size:13px; font-weight:400}
 .check{display:flex; gap:10px; align-items:flex-start; font-size:15px; margin:4px 0 18px; cursor:pointer; min-height:44px}
 .check input{width:20px; height:20px; margin:3px 0 0; accent-color:var(--ink); flex:none}
 .check small{display:block; color:var(--ink-2); font-size:13px}
@@ -86,6 +87,7 @@ label.field input:focus{border-color:var(--ink); box-shadow:0 0 0 3px var(--ink-
 .btn-primary{width:100%; background:var(--ink); color:var(--paper)}
 .btn-primary:hover{background:var(--ink-2)}
 .btn-primary:disabled{opacity:.6; cursor:progress}
+.err.ok{background:#e8f5ec; color:#1b5e20}
 .err{background:var(--danger-bg); color:var(--danger); border-radius:6px; padding:10px 14px; font-size:15px; margin:0 0 14px}
 .links{display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; margin-top:12px; font-size:14px}
 .links a{display:inline-flex; align-items:center; min-height:44px; color:var(--ink-2)}
@@ -362,10 +364,39 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
         <button id="login-submit" class="btn btn-primary" type="submit">登入</button>
       </form>
       <div class="links">
-        <a href="/reimbursement/">忘記密碼？</a>
+        <a href="#reset" id="reset-open">忘記密碼？</a>
         <span>還沒有幹部帳號？請聯絡會長或部長開通。</span>
       </div>
-      <p class="links-help">「忘記密碼？」會打開報帳系統的登入頁，在那裡按「忘記密碼？」重設；重設好的密碼三個後台都通用。</p>
+      <p class="links-help">同一組幹部帳號可以登入報帳系統、預購後台、官網後台和這裡。</p>
+    </div>
+  </section>
+
+  <!-- 忘記密碼（2026-12-28 從報帳系統搬過來；後端還是報帳系統的 rb-api，之後三個後台共用） -->
+  <section id="view-reset" hidden>
+    <div class="card login">
+      <h1>重設密碼</h1>
+      <div id="reset-step1">
+        <p class="lead">輸入幹部帳號的信箱，系統會寄 6 位數驗證碼給你，15 分鐘內有效。新密碼三個後台都通用。</p>
+        <p id="reset-err" class="err" role="alert" hidden></p>
+        <form id="reset-form1" novalidate>
+          <label class="field">信箱<input id="reset-email" type="email" autocomplete="email" inputmode="email" required></label>
+          <div id="reset-captcha"></div>
+          <button id="reset-send" class="btn btn-primary" type="submit">寄驗證碼</button>
+        </form>
+      </div>
+      <div id="reset-step2" hidden>
+        <p class="lead">驗證碼已寄到 <strong id="reset-sent-to"></strong>，沒收到請看垃圾郵件匣。</p>
+        <p id="reset-err2" class="err" role="alert" hidden></p>
+        <form id="reset-form2" novalidate>
+          <label class="field">6 位數驗證碼<input id="reset-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+          <label class="field">新密碼<input id="reset-pw" type="password" autocomplete="new-password" maxlength="72" required><small>至少 10 個字元，不能全是數字。用一句自己記得住的話最好記。</small></label>
+          <label class="field">再輸入一次<input id="reset-pw2" type="password" autocomplete="new-password" maxlength="72" required></label>
+          <button id="reset-confirm" class="btn btn-primary" type="submit">更新密碼</button>
+        </form>
+      </div>
+      <div class="links">
+        <a href="#" id="reset-back">回登入</a>
+      </div>
     </div>
   </section>
 
@@ -395,6 +426,6 @@ footer a{display:inline-flex; align-items:center; min-height:44px}
 <script src="/assets/vendor/supabase.js?v=2"></script>
 <script src="/assets/google-login.js?v=20261210a"></script>
 <script src="/assets/login-captcha.js?v=20261227a"></script>
-<script src="/admin/admin.js?v=20261227b"></script>
+<script src="/admin/admin.js?v=20261228a"></script>
 </body>
 </html>
