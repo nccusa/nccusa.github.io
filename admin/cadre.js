@@ -226,11 +226,95 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
   }
 
+  // ---------- 批量加入 ----------
+  // 每行一個人：姓名、學號或信箱、部門、職位（職位可省略，預設部員）。分隔用 Tab、逗號、頓號或空白，可以直接從試算表貼。
+  const DEPT_ALIAS = { 會長: '會長', 副會長: '副會長', 研學會: '研學會', 秘書: '秘書部', 財務: '財務部', 公關: '公關部', 權益: '權益部', 活動: '活動部',
+    學術: '學術部', 社團: '社團部', 國際: '國際事務部', 國際事務: '國際事務部', 國事部: '國際事務部', 會計: '會計單位', 選委: '選委會', 議會: '學生議會', 評委: '評委會' };
+  function normDept(s) {
+    s = s.replace(/\s/g, '');
+    if (DEPARTMENTS.includes(s)) return s;
+    const k = s.replace(/部$|單位$|會$/, '');
+    return DEPT_ALIAS[k] || DEPT_ALIAS[s] || '';
+  }
+  function parseBulk(text, term) {
+    const out = [];
+    const seen = new Set();
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      const f = line.split(/\t|,|，|、|\s{2,}|\s+/).map((x) => x.trim()).filter(Boolean);
+      const row = { line, full_name: f[0] || '', term, external: false, external_reason: '', expires_on: null, note: '' };
+      const errs = [];
+      const idf = (f[1] || '').toLowerCase();
+      if (/^\d{8,10}$/.test(idf)) { row.email = idf + '@g.nccu.edu.tw'; row.login_kind = 'school'; }
+      else if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(idf)) { row.email = idf; row.login_kind = /@g\.nccu\.edu\.tw$/.test(idf) ? 'school' : 'email'; }
+      else { row.email = idf; errs.push('第 2 格要是學號或信箱'); }
+      if (!row.full_name || row.full_name.length > 30) errs.push('姓名不對');
+      row.department = normDept(f[2] || '');
+      if (!row.department) errs.push(f[2] ? `部門「${f[2]}」看不懂` : '少了部門');
+      const poss = positionsOf(row.department);
+      const posIn = (f[3] || '').replace(/\s/g, '');
+      row.position = posIn ? (poss.includes(posIn) ? posIn : '') : (poss.includes('部員') ? '部員' : poss[0] || '');
+      if (row.department && !row.position) errs.push(`職位「${posIn}」不在 ${poss.join('、')} 裡`);
+      if (row.email && seen.has(row.email)) errs.push('這行和上面重複'); seen.add(row.email);
+      if (row.email && rows.some((r) => r.email === row.email)) errs.push('已經在名冊裡');
+      row.errors = errs;
+      out.push(row);
+    }
+    return out;
+  }
+  function openBulk() {
+    const d = openDialog(`<h2>批量加入幹部</h2>
+      <p class="lead">每行一個人：<b>姓名、學號或信箱、部門、職位</b>。可以直接從試算表複製貼上；職位沒填的當部員。學號會變成 學號@g.nccu.edu.tw 並設成學校 Google；校外或沒有學校帳號的人填一般信箱。</p>
+      <p class="err cd-ferr" role="alert" hidden></p>
+      <div class="cd-grid"><label class="field">屆<input name="term" type="number" min="1" max="99" value="27"></label></div>
+      <label class="field">名單<textarea name="text" class="cd-ta" placeholder="王小明	113123456	活動部	部長
+李小華	113654321	財務部"></textarea></label>
+      <div class="cd-prev" hidden></div>
+      <div class="cd-btns"><button type="button" class="btn btn-ghost" data-close>取消</button><button type="button" class="btn btn-ghost" data-preview>預覽</button><button type="submit" class="btn btn-primary btn-auto" disabled>加入</button></div>`);
+    d.classList.add('wide');
+    const f = d.querySelector('form');
+    const prev = d.querySelector('.cd-prev'), submit = f.querySelector('[type=submit]'), ferr = d.querySelector('.cd-ferr');
+    let parsed = [];
+    function preview() {
+      ferr.hidden = true;
+      parsed = parseBulk(f.elements.text.value, Number(f.elements.term.value) || 27);
+      const good = parsed.filter((r) => !r.errors.length).length;
+      if (!parsed.length) { prev.hidden = true; submit.disabled = true; submit.textContent = '加入'; return; }
+      prev.hidden = false;
+      prev.innerHTML = `<table><thead><tr><th>#</th><th>姓名</th><th>信箱</th><th>登入</th><th>部門・職位</th><th>問題</th></tr></thead><tbody>${parsed.map((r, i) =>
+        `<tr class="${r.errors.length ? 'bad' : ''}"><td>${i + 1}</td><td>${esc(r.full_name)}</td><td>${esc(r.email)}</td><td>${esc(KIND[r.login_kind] || '')}</td><td>${esc(r.department)}${r.position ? '・' + esc(r.position) : ''}</td><td class="why">${esc(r.errors.join('；'))}</td></tr>`).join('')}</tbody></table>`;
+      submit.disabled = !good;
+      submit.textContent = good ? `加入 ${good} 人${good < parsed.length ? `（跳過 ${parsed.length - good} 行）` : ''}` : '加入';
+    }
+    d.querySelector('[data-preview]').addEventListener('click', preview);
+    f.elements.text.addEventListener('input', () => { submit.disabled = true; submit.textContent = '加入（先預覽）'; });
+    d.querySelector('[data-close]').addEventListener('click', () => { d.classList.remove('wide'); closeDialog(); });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      preview();
+      const good = parsed.filter((r) => !r.errors.length);
+      if (!good.length) return;
+      submit.disabled = true; submit.textContent = '加入中…';
+      try {
+        const res = await rpc('cadre_bulk_upsert', { p: good.map((r) => ({ full_name: r.full_name, email: r.email, term: r.term, department: r.department, position: r.position, login_kind: r.login_kind, external: false, external_reason: '', expires_on: null, note: '' })) });
+        for (const x of res.results) if (x.ok && x.row) rows.unshift(x.row);
+        render();
+        const failed = res.results.filter((x) => !x.ok);
+        if (failed.length) {
+          ferr.innerHTML = `加入了 ${res.ok} 人，${failed.length} 人失敗：<br>${failed.map((x) => `第 ${x.i} 行（${esc(good[x.i - 1].full_name)}）：${esc(x.error)}`).join('<br>')}`;
+          ferr.hidden = false; submit.textContent = '加入'; 
+        } else { d.classList.remove('wide'); closeDialog(); toast(`已加入 ${res.ok} 人`); }
+      } catch (e2) { ferr.textContent = errMsg(e2); ferr.hidden = false; submit.disabled = false; submit.textContent = '加入'; }
+    });
+  }
+
   // ---------- 進出 ----------
   function init(o) {
     sb = o.sb; $ = o.$; esc = o.esc; back = o.back;
     $('#cd-q').addEventListener('input', render);
     $('#cd-add').addEventListener('click', () => openForm(null));
+    $('#cd-bulk').addEventListener('click', openBulk);
     $('#cd-back').addEventListener('click', (e) => { e.preventDefault(); back(); });
     $('#cd-list').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-act]'); if (!btn) return;
@@ -239,7 +323,7 @@
       else if (btn.dataset.act === 'status') openStatus(r);
       else openLog(r);
     });
-    dlg().addEventListener('close', () => { dlg().innerHTML = ''; });
+    dlg().addEventListener('close', () => { dlg().innerHTML = ''; dlg().classList.remove('wide'); });
   }
   function open(m) { me = m; $('#cd-q').value = ''; load(); }
 

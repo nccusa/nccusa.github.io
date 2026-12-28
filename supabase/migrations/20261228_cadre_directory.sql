@@ -180,3 +180,29 @@ insert into public.cadre_directory_log (directory_id, action, after, actor, acto
 select d.id, 'import', to_jsonb(d), null, '從報帳名冊匯入（2026-12-28）'
 from public.cadre_directory d
 where not exists (select 1 from public.cadre_directory_log l where l.directory_id = d.id);
+
+-- 16:50 補：批量加入（會長要求）。一個人一個交易點，某一行失敗不影響其他行，結果逐行回報。
+create or replace function public.cadre_bulk_upsert(p jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  item jsonb; i integer := 0; r jsonb;
+  results jsonb := '[]'::jsonb; n_ok integer := 0; n_err integer := 0;
+begin
+  if not public.cadre_can_manage() then raise exception '只有會長、副會長和名冊管理員能改名冊'; end if;
+  if jsonb_typeof(p) <> 'array' then raise exception '格式不對'; end if;
+  if jsonb_array_length(p) > 200 then raise exception '一次最多 200 人'; end if;
+  for item in select * from jsonb_array_elements(p) loop
+    i := i + 1;
+    begin
+      r := public.cadre_upsert(item);
+      results := results || jsonb_build_object('i', i, 'ok', true, 'row', r);
+      n_ok := n_ok + 1;
+    exception when others then
+      results := results || jsonb_build_object('i', i, 'ok', false, 'error', sqlerrm);
+      n_err := n_err + 1;
+    end;
+  end loop;
+  return jsonb_build_object('ok', n_ok, 'failed', n_err, 'results', results);
+end $$;
+revoke execute on function public.cadre_bulk_upsert(jsonb) from public, anon;
+grant execute on function public.cadre_bulk_upsert(jsonb) to authenticated;
