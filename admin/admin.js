@@ -533,9 +533,10 @@
 
   // ---------- 畫面 ----------
   function show(view) {
-    for (const id of ['view-loading', 'view-login', 'view-home', 'view-reset']) $('#' + id).hidden = id !== view;
+    for (const id of ['view-loading', 'view-login', 'view-home', 'view-reset', 'view-cadre']) $('#' + id).hidden = id !== view;
     const home = view === 'view-home';
-    $('#logout').hidden = !home;
+    $('#logout').hidden = !home && view !== 'view-cadre';
+    $('#cadre-open').hidden = !home || !(me && me.cadre);
     $('#edit-toggle').hidden = !home || !visibleIds().length;
   }
 
@@ -592,15 +593,17 @@
 
   async function loadMe(session) {
     const uid = session.user.id;
-    const [prof, scarf] = await Promise.all([
+    const [prof, scarf, cadre] = await Promise.all([
       sb.from('rb_profiles').select('full_name,department,position,role,status').eq('id', uid).maybeSingle(),
       sb.rpc('gs_admin_whoami'),
+      sb.rpc('cadre_can_manage'),   // 幹部名冊：會長、副會長、名冊管理員才看得到「名冊」按鈕（2026-12-28）
     ]);
     if (prof.error) throw prof.error;
     me = {
       session,
       profile: prof.data || null,
       scarfRole: (!scarf.error && scarf.data && scarf.data.role) || null,
+      cadre: !cadre.error && cadre.data === true,
     };
   }
 
@@ -779,6 +782,10 @@
   // ---------- 開始 ----------
   async function boot() {
     $('#login-form').addEventListener('submit', onLogin);
+    if (window.NccusaCadre) {
+      window.NccusaCadre.init({ sb, $, esc, back: () => renderHome() });
+      $('#cadre-open').addEventListener('click', () => { show('view-cadre'); window.NccusaCadre.open(me); });
+    }
     $('#reset-open').addEventListener('click', openReset);
     $('#reset-back').addEventListener('click', (e) => { e.preventDefault(); showLogin(''); });
     $('#reset-form1').addEventListener('submit', onResetSend);

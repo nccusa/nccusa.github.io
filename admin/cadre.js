@@ -1,0 +1,247 @@
+// 政大學生會 幹部入口：幹部名冊（2026-12-28，帳號改造第 2 步）
+// 名冊是「誰是現任幹部」的來源：姓名、信箱、屆、部門、職位、登入方式、狀態、校外註記。
+// 各系統的權限（報帳角色、預購角色、官網編輯／發布）各自管，這裡只唯讀顯示，讓管理員一眼看到一個人在三個系統的身分。
+// 誰能進：會長、副會長，和會長指定的名冊管理員（資料庫函式 cadre_can_manage 決定）。
+// 第 2 步只改名冊本身；停用後鎖登入帳號、各系統連動、Google 自動開通，是第 3 到第 5 步。
+(function () {
+  'use strict';
+  let sb, $, esc, back, me;
+  let rows = [];
+
+  const DEPARTMENTS = ['會長', '副會長', '研學會', '秘書部', '財務部', '公關部', '權益部', '活動部',
+    '學術部', '社團部', '國際事務部', '會計單位', '選委會', '學生議會', '評委會'];
+  function positionsOf(dept) {
+    if (dept === '會長') return ['會長'];
+    if (dept === '副會長') return ['副會長'];
+    if (dept === '學生議會') return ['議長', '副議長', '秘書長', '議員', '秘書處'];
+    if (dept === '評委會' || dept === '選委會') return ['主委', '副主委', '委員'];
+    if (DEPARTMENTS.includes(dept)) return ['部長', '次長', '部員'];
+    return [];
+  }
+  const STATUS = { active: ['使用中', 'ok'], handover: ['交接中', 'wait'], disabled: ['停用', 'bad'] };
+  const KIND = { school: '學校 Google', email: '一般信箱' };
+  const RB = { member: '一般成員', accountant: '會計', finance: '審核撥款', admin: '系統管理員' };
+  const GS = { admin: '系統管理員', finance: '對帳', scanner: '現場領取' };
+  const FIELD = { full_name: '姓名', email: '信箱', term: '屆', department: '部門', position: '職位', login_kind: '登入方式',
+    external: '校外', external_reason: '校外理由', expires_on: '到期日', note: '備註', status: '狀態', disabled_reason: '停用原因', is_director_admin: '名冊管理員' };
+
+  const fmtDate = (s) => s ? new Date(s).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  const errMsg = (e) => (e && e.message ? e.message : String(e)).replace(/^[A-Z0-9]+:\s*/, '');
+
+  function err(msg) {
+    const el = $('#cd-err');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  async function rpc(fn, args) {
+    const { data, error } = await sb.rpc(fn, args || {});
+    if (error) throw new Error(errMsg(error));
+    return data;
+  }
+
+  // ---------- 列表 ----------
+  function systems(r) {
+    const out = [];
+    if (r.rb_role) out.push(`報帳：${RB[r.rb_role] || r.rb_role}${r.rb_status && r.rb_status !== 'active' ? `（${r.rb_status === 'disabled' ? '已停用' : '待核准'}）` : ''}`);
+    if (r.gs_role) out.push(`預購：${GS[r.gs_role] || r.gs_role}`);
+    if (r.site_publish) out.push('官網：發布');
+    else if (r.site_edit) out.push('官網：編輯');
+    if (!r.user_id) out.push('還沒開通登入帳號');
+    return out;
+  }
+
+  function rowHTML(r) {
+    const [stLabel, stCls] = STATUS[r.status] || [r.status, 'info'];
+    return `<div class="cd-row" data-id="${esc(r.id)}">
+      <div class="cd-main">
+        <div class="cd-name">${esc(r.full_name)}${r.external ? '<span class="tag tag-wait">校外</span>' : ''}${r.is_director_admin ? '<span class="tag tag-info">名冊管理員</span>' : ''}${r.user_id === me.session.user.id ? '<span class="cd-me">你自己</span>' : ''}</div>
+        <div class="cd-sub">第 ${esc(r.term)} 屆・${esc(r.department)}${r.department === r.position ? '' : '・' + esc(r.position)}</div>
+        <div class="cd-sub">${esc(r.email)}・${esc(KIND[r.login_kind] || r.login_kind)}${r.expires_on ? `・${esc(r.expires_on)} 到期` : ''}</div>
+      </div>
+      <div class="cd-sys">${systems(r).map((s) => `<span>${esc(s)}</span>`).join('')}</div>
+      <div class="cd-st"><span class="tag tag-${stCls}">${esc(stLabel)}</span>${r.status === 'disabled' && r.disabled_reason ? `<small>${esc(r.disabled_reason)}</small>` : ''}</div>
+      <div class="cd-acts">
+        <button type="button" class="tb" data-act="edit">編輯</button>
+        <button type="button" class="tb" data-act="status">狀態</button>
+        <button type="button" class="tb" data-act="log">紀錄</button>
+      </div>
+    </div>`;
+  }
+
+  function render() {
+    const q = $('#cd-q').value.trim().toLowerCase();
+    const list = rows.filter((r) => !q || [r.full_name, r.email, r.department, r.position, String(r.term)].some((x) => String(x || '').toLowerCase().includes(q)));
+    const box = $('#cd-list');
+    const active = rows.filter((r) => r.status === 'active').length;
+    $('#cd-count').textContent = `${rows.length} 人，${active} 人使用中${q ? `，符合搜尋 ${list.length} 人` : ''}`;
+    box.innerHTML = list.length ? list.map(rowHTML).join('') : '<p class="cd-empty">沒有符合的人。</p>';
+  }
+
+  async function load() {
+    err('');
+    $('#cd-list').innerHTML = '<p class="cd-empty">載入中…</p>';
+    try {
+      const d = await rpc('cadre_list');
+      rows = d.rows || [];
+      render();
+    } catch (e) {
+      rows = [];
+      $('#cd-list').innerHTML = '';
+      err('讀不到名冊：' + errMsg(e));
+    }
+  }
+
+  // ---------- 對話框 ----------
+  const dlg = () => $('#cd-dlg');
+  function openDialog(html) {
+    const d = dlg();
+    d.innerHTML = `<form method="dialog" class="cd-form">${html}</form>`;
+    d.showModal();
+    const first = d.querySelector('input:not([type=hidden]):not([type=checkbox]), select, textarea');
+    if (first) first.focus();
+    return d;
+  }
+  function closeDialog() { const d = dlg(); if (d.open) d.close(); d.innerHTML = ''; }
+
+  function formHTML(r) {
+    const v = (k) => esc(r && r[k] != null ? r[k] : '');
+    const dept = (r && r.department) || '';
+    return `<h2>${r ? '編輯幹部' : '新增幹部'}</h2>
+      ${r ? '' : '<p class="lead">加進名冊後，這個人第一次用學校 Google 登入就會自動開通（第 3 步上線後）。一般信箱的人由管理員建立帳號，本人用「忘記密碼」設密碼。</p>'}
+      <p class="err cd-ferr" role="alert" hidden></p>
+      <input type="hidden" name="id" value="${v('id')}">
+      <label class="field">姓名<input name="full_name" maxlength="30" required value="${v('full_name')}"></label>
+      <label class="field">信箱<input name="email" type="email" inputmode="email" autocomplete="off" required value="${v('email')}"><small>學校 Google 要用 學號@g.nccu.edu.tw。已經有帳號的人，信箱要和登入帳號一樣。</small></label>
+      <div class="cd-grid">
+        <label class="field">部門<select name="department" required><option value="">選部門</option>${DEPARTMENTS.map((d) => `<option${d === dept ? ' selected' : ''}>${d}</option>`).join('')}</select></label>
+        <label class="field">職位<select name="position" required>${positionsOf(dept).map((p) => `<option${r && p === r.position ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+        <label class="field">屆<input name="term" type="number" min="1" max="99" required value="${r ? v('term') : '27'}"></label>
+      </div>
+      <fieldset class="cd-fs"><legend>登入方式</legend>
+        <label class="check"><input type="radio" name="login_kind" value="school"${!r || r.login_kind === 'school' ? ' checked' : ''}><span>學校 Google<small>學號@g.nccu.edu.tw，自動開通</small></span></label>
+        <label class="check"><input type="radio" name="login_kind" value="email"${r && r.login_kind === 'email' ? ' checked' : ''}><span>一般信箱<small>校外人士或沒有學校帳號的人，用信箱＋密碼，也能用同一個 Gmail 按 Google 登入</small></span></label>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="external"${r && r.external ? ' checked' : ''}><span>校外人士<small>例如資訊相關的記帳人員。要寫理由，建議填到期日</small></span></label>
+      <div class="cd-grid cd-ext"${r && r.external ? '' : ' hidden'}>
+        <label class="field">校外理由<input name="external_reason" maxlength="100" value="${v('external_reason')}"></label>
+        <label class="field">到期日<input name="expires_on" type="date" value="${v('expires_on')}"></label>
+      </div>
+      <label class="field">備註<input name="note" maxlength="200" value="${v('note')}"></label>
+      <div class="cd-btns"><button type="button" class="btn btn-ghost" data-close>取消</button><button type="submit" class="btn btn-primary btn-auto">${r ? '儲存' : '加進名冊'}</button></div>`;
+  }
+
+  function openForm(r) {
+    const d = openDialog(formHTML(r));
+    const f = d.querySelector('form');
+    const dept = f.elements.department, pos = f.elements.position;
+    dept.addEventListener('change', () => { pos.innerHTML = positionsOf(dept.value).map((p) => `<option>${p}</option>`).join(''); });
+    f.elements.external.addEventListener('change', () => { d.querySelector('.cd-ext').hidden = !f.elements.external.checked; });
+    d.querySelector('[data-close]').addEventListener('click', closeDialog);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ferr = d.querySelector('.cd-ferr'); ferr.hidden = true;
+      const p = {
+        id: f.elements.id.value || null,
+        full_name: f.elements.full_name.value.trim(),
+        email: f.elements.email.value.trim().toLowerCase(),
+        term: Number(f.elements.term.value),
+        department: dept.value, position: pos.value,
+        login_kind: f.elements.login_kind.value,
+        external: f.elements.external.checked,
+        external_reason: f.elements.external_reason.value.trim(),
+        expires_on: f.elements.expires_on.value || null,
+        note: f.elements.note.value.trim(),
+      };
+      const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      try {
+        const saved = await rpc('cadre_upsert', { p });
+        const i = rows.findIndex((x) => x.id === saved.id);
+        if (i >= 0) rows[i] = saved; else rows.unshift(saved);
+        closeDialog(); render();
+        toast(p.id ? '已儲存' : `已把 ${saved.full_name} 加進名冊`);
+      } catch (e2) {
+        ferr.textContent = errMsg(e2); ferr.hidden = false;
+      } finally { btn.disabled = false; }
+    });
+  }
+
+  function openStatus(r) {
+    const d = openDialog(`<h2>${esc(r.full_name)} 的狀態</h2>
+      <p class="lead">第 2 步只改名冊。停用後鎖住登入帳號、三個系統一起失效，是第 5 步上線後才會連動；在那之前要停用登入，還是到報帳系統「人員與權限」做。</p>
+      <p class="err cd-ferr" role="alert" hidden></p>
+      ${Object.entries(STATUS).map(([k, [label]]) => `<label class="check"><input type="radio" name="status" value="${k}"${r.status === k ? ' checked' : ''}><span>${label}<small>${k === 'active' ? '現任幹部' : k === 'handover' ? '任期已過，報帳和核銷還沒結清，不能做管理操作' : '離任，之後鎖登入'}</small></span></label>`).join('')}
+      <label class="field">原因<input name="reason" maxlength="200" value="${esc(r.disabled_reason || '')}"><small>停用一定要寫</small></label>
+      <div class="cd-btns"><button type="button" class="btn btn-ghost" data-close>取消</button><button type="submit" class="btn btn-primary btn-auto">更新狀態</button></div>`);
+    const f = d.querySelector('form');
+    d.querySelector('[data-close]').addEventListener('click', closeDialog);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ferr = d.querySelector('.cd-ferr'); ferr.hidden = true;
+      if (f.elements.status.value === 'disabled' && !f.elements.reason.value.trim()) { ferr.textContent = '停用要寫原因'; ferr.hidden = false; f.elements.reason.focus(); return; }
+      const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      try {
+        const saved = await rpc('cadre_set_status', { p_id: r.id, p_status: f.elements.status.value, p_reason: f.elements.reason.value.trim() || null });
+        const i = rows.findIndex((x) => x.id === saved.id); if (i >= 0) rows[i] = saved;
+        closeDialog(); render(); toast('狀態已更新');
+      } catch (e2) { ferr.textContent = errMsg(e2); ferr.hidden = false; } finally { btn.disabled = false; }
+    });
+  }
+
+  function diffHTML(entry) {
+    const b = entry.before || {}, a = entry.after || {};
+    if (entry.action === 'create' || entry.action === 'import') return `<span>${entry.action === 'import' ? '從報帳名冊匯入' : '新增'}：${esc(a.full_name)}，${esc(a.department)}${a.position && a.position !== a.department ? '・' + esc(a.position) : ''}，${esc(a.email)}</span>`;
+    const parts = [];
+    for (const k of Object.keys(FIELD)) {
+      const x = b[k] == null ? '' : String(b[k]), y = a[k] == null ? '' : String(a[k]);
+      if (x !== y) parts.push(`${FIELD[k]}：${esc(labelOf(k, x) || '（空）')} → ${esc(labelOf(k, y) || '（空）')}`);
+    }
+    return parts.length ? parts.map((p) => `<span>${p}</span>`).join('') : '<span>沒有改到內容</span>';
+  }
+  function labelOf(k, v) {
+    if (k === 'status') return (STATUS[v] || [v])[0];
+    if (k === 'login_kind') return KIND[v] || v;
+    if (k === 'external' || k === 'is_director_admin') return v === 'true' ? '是' : v === 'false' ? '否' : v;
+    return v;
+  }
+
+  async function openLog(r) {
+    const d = openDialog(`<h2>${esc(r.full_name)} 的改動紀錄</h2><p class="cd-empty">載入中…</p><div class="cd-btns"><button type="button" class="btn btn-ghost" data-close>關閉</button></div>`);
+    d.querySelector('[data-close]').addEventListener('click', closeDialog);
+    try {
+      const log = await rpc('cadre_log', { p_id: r.id });
+      d.querySelector('.cd-empty').outerHTML = log.length
+        ? `<ol class="cd-log">${log.map((l) => `<li><time>${esc(fmtDate(l.at))}</time><b>${esc(l.actor_name || '系統')}</b><div>${diffHTML(l)}</div></li>`).join('')}</ol>`
+        : '<p class="cd-empty">還沒有紀錄。</p>';
+    } catch (e) {
+      d.querySelector('.cd-empty').textContent = '讀不到紀錄：' + errMsg(e);
+    }
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    let el = $('#cd-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'cd-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+  }
+
+  // ---------- 進出 ----------
+  function init(o) {
+    sb = o.sb; $ = o.$; esc = o.esc; back = o.back;
+    $('#cd-q').addEventListener('input', render);
+    $('#cd-add').addEventListener('click', () => openForm(null));
+    $('#cd-back').addEventListener('click', (e) => { e.preventDefault(); back(); });
+    $('#cd-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]'); if (!btn) return;
+      const row = e.target.closest('.cd-row'); const r = rows.find((x) => x.id === row.dataset.id); if (!r) return;
+      if (btn.dataset.act === 'edit') openForm(r);
+      else if (btn.dataset.act === 'status') openStatus(r);
+      else openLog(r);
+    });
+    dlg().addEventListener('close', () => { dlg().innerHTML = ''; });
+  }
+  function open(m) { me = m; $('#cd-q').value = ''; load(); }
+
+  window.NccusaCadre = { init, open };
+})();
