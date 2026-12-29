@@ -24,6 +24,7 @@
   const KIND = { school: '學校 Google', email: '一般信箱' };
   const RB = { member: '一般成員', accountant: '會計', finance: '審核撥款', admin: '系統管理員' };
   const GS = { admin: '系統管理員', finance: '對帳', scanner: '現場領取' };
+  const SITE = { admin: '系統管理員', publish: '發布', edit: '編輯', none: '不能進' };
   const FIELD = { full_name: '姓名', email: '信箱', term: '屆', department: '部門', position: '職位', login_kind: '登入方式',
     external: '校外', external_reason: '校外理由', expires_on: '到期日', note: '備註', status: '狀態', disabled_reason: '停用原因', is_director_admin: '名冊管理員' };
 
@@ -63,7 +64,7 @@
     const d = await api('provision', { ids });
     for (const x of d.results || []) {
       const r = rows.find((y) => y.id === x.id);
-      if (r && x.ok && x.user_id) { r.user_id = x.user_id; if (!r.rb_role) { r.rb_role = 'member'; r.rb_status = 'active'; r.site_edit = r.department !== '學生議會'; } }
+      if (r && x.ok && x.user_id) { r.user_id = x.user_id; if (!r.rb_role) { r.rb_role = 'member'; r.rb_status = 'active'; r.site_edit = r.department !== '學生議會'; r.site_role = r.department === '學生議會' ? 'none' : 'edit'; } }
     }
     render();
     return d;
@@ -92,7 +93,8 @@
     const out = [];
     if (r.rb_role) out.push(`報帳：${RB[r.rb_role] || r.rb_role}${r.rb_status && r.rb_status !== 'active' ? `（${r.rb_status === 'disabled' ? '已停用' : '待核准'}）` : ''}`);
     if (r.gs_role) out.push(`預購：${GS[r.gs_role] || r.gs_role}`);
-    if (r.site_publish) out.push('官網：發布');
+    if (r.user_id && r.site_role && r.site_role !== 'none') out.push(`官網：${SITE[r.site_role] || r.site_role}`);
+    else if (r.site_publish) out.push('官網：發布');
     else if (r.site_edit) out.push('官網：編輯');
     if (!r.user_id) out.push('還沒開通登入帳號');
     return out;
@@ -114,6 +116,7 @@
         <button type="button" class="tb" data-act="edit">編輯</button>
         <button type="button" class="tb" data-act="status">狀態</button>
         <button type="button" class="tb" data-act="log">紀錄</button>
+        ${r.user_id && r.status === 'active' && !['會長', '副會長'].includes(r.department) ? `<button type="button" class="tb" data-act="siterole">官網權限</button>` : ''}
         ${canAppoint && r.user_id && r.status === 'active' && r.user_id !== me.session.user.id ? `<button type="button" class="tb" data-act="appoint">${r.is_director_admin ? '取消管理員' : '設為管理員'}</button>` : ''}
       </div>
     </div>`;
@@ -243,12 +246,35 @@
     });
   }
 
+  // ---------- 官網權限（2026-12-29 改成明確角色，不看部門）----------
+  function openSiteRole(r) {
+    const cur = r.site_role || 'none';
+    const d = openDialog(`<h2>${esc(r.full_name)} 的官網權限</h2>
+      <p class="lead">只管官網後台。會長、副會長固定是系統管理員，這裡改不了。</p>
+      <p class="err cd-ferr" role="alert" hidden></p>
+      ${Object.entries(SITE).map(([k, label]) => `<label class="check"><input type="radio" name="site_role" value="${k}"${cur === k ? ' checked' : ''}><span>${label}<small>${k === 'admin' ? '可以編輯、發布，也能改別人的官網權限' : k === 'publish' ? '可以編輯，也可以把改好的內容發布到網站' : k === 'edit' ? '只能改草稿，發布要找有發布權的人' : '官網後台登不進去'}</small></span></label>`).join('')}
+      <div class="cd-btns"><button type="button" class="btn btn-ghost" data-close>取消</button><button type="submit" class="btn btn-primary btn-auto">更新官網權限</button></div>`);
+    const f = d.querySelector('form');
+    d.querySelector('[data-close]').addEventListener('click', closeDialog);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ferr = d.querySelector('.cd-ferr'); ferr.hidden = true;
+      const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      try {
+        const saved = await rpc('cadre_set_site_role', { p_id: r.id, p_role: f.elements.site_role.value });
+        const i = rows.findIndex((x) => x.id === saved.id); if (i >= 0) rows[i] = saved;
+        closeDialog(); render(); toast(`${saved.full_name} 的官網權限：${SITE[saved.site_role] || saved.site_role}`);
+      } catch (e2) { ferr.textContent = errMsg(e2); ferr.hidden = false; } finally { btn.disabled = false; }
+    });
+  }
+
   function diffHTML(entry) {
     const b = entry.before || {}, a = entry.after || {};
     if (entry.action === 'provision') return `<span>開通登入帳號${a.created_login ? '（新建）' : '（接上原有的報帳帳號）'}</span>`;
     if (entry.action === 'rights') return (a.changes || []).map((c) => `<span>${esc(c.system)}：${esc(c.note || `${labelRole(c.system, c.from)} → ${labelRole(c.system, c.to)}`)}</span>`).join('') || '<span>角色沒有變</span>';
     if (entry.action === 'sync_rb') return `<span>報帳系統那邊改了狀態，名冊跟著變：${esc(labelOf('status', String(b.status || '')))} → ${esc(labelOf('status', String(a.status || '')))}${a.reason ? '（' + esc(a.reason) + '）' : ''}</span>`;
     if (entry.action === 'director_admin') return `<span>名冊管理員：${a.is_director_admin ? '指定' : '取消'}</span>`;
+    if (entry.action === 'site_role') return `<span>官網權限：${esc(SITE[b.site_role] || b.site_role || '（無）')} → ${esc(SITE[a.site_role] || a.site_role)}</span>`;
     if (entry.action === 'create' || entry.action === 'import') return `<span>${entry.action === 'import' ? '從報帳名冊匯入' : '新增'}：${esc(a.full_name)}，${esc(a.department)}${a.position && a.position !== a.department ? '・' + esc(a.position) : ''}，${esc(a.email)}</span>`;
     const parts = [];
     for (const k of Object.keys(FIELD)) {
@@ -257,7 +283,7 @@
     }
     return parts.length ? parts.map((p) => `<span>${p}</span>`).join('') : '<span>沒有改到內容</span>';
   }
-  function labelRole(system, v) { return system === '報帳' ? (RB[v] || v) : system === '預購' ? (GS[v] || v) : v; }
+  function labelRole(system, v) { return system === '報帳' ? (RB[v] || v) : system === '預購' ? (GS[v] || v) : system === '官網' ? (SITE[v] || v) : v; }
   function labelOf(k, v) {
     if (k === 'status') return (STATUS[v] || [v])[0];
     if (k === 'login_kind') return KIND[v] || v;
@@ -385,6 +411,7 @@
         btn.disabled = true;
         rpc('cadre_set_director_admin', { p_id: r.id, p_on: !r.is_director_admin }).then((saved) => { const i = rows.findIndex((x) => x.id === saved.id); if (i >= 0) rows[i] = saved; render(); toast(saved.is_director_admin ? `${saved.full_name} 現在是名冊管理員` : `已取消 ${saved.full_name} 的名冊管理員`); }).catch((e2) => { err(errMsg(e2)); btn.disabled = false; });
       }
+      else if (btn.dataset.act === 'siterole') openSiteRole(r);
       else if (btn.dataset.act === 'edit') openForm(r);
       else if (btn.dataset.act === 'status') openStatus(r);
       else openLog(r);
