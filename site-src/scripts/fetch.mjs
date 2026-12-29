@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const SUPABASE_URL = 'https://elcphnjrswnclggxjlbd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_kULscWLJwcFp4rNsN-0YVg_bp7OLCRK';   // 公開金鑰
+const SUPABASE_URL = 'https://api.nccusa.tw';   // 2026-12-29 搬到 Mac mini
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk4MzQwNjU0LCJleHAiOjE5NTYwMjA2NTR9.o-6lQnB8RXzEKNEg6-QMYl1j8wCTuNtM2txl7uJBO1Q';   // 公開金鑰
 const KEY = process.env.GOOGLE_DRIVE_API_KEY || '';
 const SRC = path.join(ROOT, '.cache/src');
 fs.mkdirSync(SRC, { recursive: true });
