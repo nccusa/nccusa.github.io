@@ -5,8 +5,8 @@
 // 在 nccusa.tw 以外的地方打開（例如預覽連結），會自動進入「試用模式」：改的東西只存在這台電腦的瀏覽器裡。
 import { SECTIONS, PHOTO_STATUS } from './schema.js';
 
-const SUPABASE_URL = 'https://elcphnjrswnclggxjlbd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_kULscWLJwcFp4rNsN-0YVg_bp7OLCRK';   // 公開金鑰，本來就會出現在網頁上
+const SUPABASE_URL = 'https://api.nccusa.tw';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk4MzQwNjU0LCJleHAiOjE5NTYwMjA2NTR9.o-6lQnB8RXzEKNEg6-QMYl1j8wCTuNtM2txl7uJBO1Q';   // 公開金鑰，本來就會出現在網頁上
 const AUTH_KEY = 'nccusa-reimbursement-auth';                            // 和幹部入口、報帳系統共用登入
 const PUBLIC_FLAG = 'rb-public-computer';
 const DEMO = !/(^|\.)nccusa\.tw$/.test(location.hostname) || new URLSearchParams(location.search).has('demo');

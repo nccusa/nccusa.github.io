@@ -12,8 +12,8 @@
 (function () {
   'use strict';
 
-  const SUPABASE_URL = 'https://elcphnjrswnclggxjlbd.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_kULscWLJwcFp4rNsN-0YVg_bp7OLCRK';   // 公開金鑰，本來就會出現在網頁上
+  const SUPABASE_URL = 'https://api.nccusa.tw';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk4MzQwNjU0LCJleHAiOjE5NTYwMjA2NTR9.o-6lQnB8RXzEKNEg6-QMYl1j8wCTuNtM2txl7uJBO1Q';   // 公開金鑰，本來就會出現在網頁上
   // 和報帳系統 assets/app.js 的 AUTH_KEY／PUBLIC_FLAG 一樣，改了這裡要一起改那邊和領巾後台
   const AUTH_KEY = 'nccusa-reimbursement-auth';
   const PUBLIC_FLAG = 'rb-public-computer';
