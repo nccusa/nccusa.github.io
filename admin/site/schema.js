@@ -34,7 +34,7 @@ export const SECTIONS = [
         fields: [
           { k: 'date', t: 'date', label: '日期' },
           { k: 'text', t: 'text', label: '一句話', max: 30 },
-          { k: 'href', t: 'select', label: '點了跳到哪裡', options: [['#rights', '權益進度'], ['#forum', '八長座談'], ['#impact', '活動成果'], ['#press', '媒體報導'], ['#photos', '照片'], ['#partner', '合作'], ['#about', '組成']] }
+          { k: 'href', t: 'select', label: '點了跳到哪裡', options: [['#rights', '權益進度'], ['#forum', '八長座談'], ['#impact', '活動成果'], ['#press', '媒體報導'], ['#photos', '照片'], ['#partner', '合作'], ['#about', '組成'], ['https://nccusa.tw/scarf/preorder/', '畢業領巾預購頁']] }
         ] }
     ]
   },
