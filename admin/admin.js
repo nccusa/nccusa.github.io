@@ -617,9 +617,14 @@
       lastActive = Date.now();
       renderHome();
     } catch (err) {
-      showLogin('讀取帳號資料失敗：' + (err && err.message ? err.message : err));
+      const m = err && err.message ? err.message : String(err);
+      if (staleAuth(m)) { await logout(); loginError('登入已過期，請重新登入。'); return; }
+      showLogin('讀取帳號資料失敗：' + m);
     }
   }
+
+  // 瀏覽器裡留著的登入憑證已經不能用了（過期、或簽發它的鑰匙換過）：清掉、回登入畫面，不當成錯誤
+  function staleAuth(m) { return /suitable key|wrong key|invalid jwt|jwt expired|invalid token|token is expired|signature/i.test(m || ''); }
 
   function loginError(msg) {
     const el = $('#login-err');
@@ -966,8 +971,10 @@
       if ((event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && me && session) me.session = session;
     });
 
-    const { data } = await sb.auth.getSession();
-    if (data.session) await enter(data.session);
+    let session = null;
+    try { session = (await sb.auth.getSession()).data.session; }
+    catch (err) { if (!staleAuth(err && err.message)) throw err; authStorage.removeItem(AUTH_KEY); }
+    if (session) await enter(session);
     else showLogin('');
   }
 
